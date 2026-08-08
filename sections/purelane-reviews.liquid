@@ -60,7 +60,7 @@
   class="pl-scope pl-sec pl-revband"
   data-purelane-section
   data-pl-scene="{{ section.settings.scene }}"
-  style="--pl-sec-y:{{ section.settings.section_spacing }}px"
+  style="--pl-section-spacing:{{ section.settings.section_spacing }}px"
   {{ section.shopify_attributes }}
 >
   <purelane-section>
@@ -70,8 +70,17 @@
     -%}
       <div class="pl-wrap">
         <div class="pl-revhead pl-rv">
+          {%- comment -%}
+            The eyebrow is this section's only heading-like text - there is no
+            display heading in the design - so it is rendered as a real heading
+            rather than a span. Without it the page jumps straight from the
+            hero's h1 to the h3 on each review card. Styling is unchanged; only
+            the element differs.
+          {%- endcomment -%}
           {%- if section.settings.kicker != blank -%}
-            <span class="pl-kicker">{{ section.settings.kicker }}</span>
+            <{{ section.settings.heading_tag }} class="pl-kicker">
+              {{- section.settings.kicker -}}
+            </{{ section.settings.heading_tag }}>
           {%- endif -%}
 
           {%- if aggregate != blank -%}
@@ -130,6 +139,18 @@
   "settings": [
     { "type": "header", "content": "Header" },
     { "type": "text", "id": "kicker", "label": "Eyebrow", "default": "That's what they said" },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Eyebrow heading level",
+      "options": [
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "p", "label": "Paragraph (no rank)" }
+      ],
+      "default": "h2",
+      "info": "This section has no display heading, so the eyebrow carries its rank. Keep it one level above the card heading level."
+    },
     {
       "type": "select",
       "id": "aggregate_source",

@@ -167,6 +167,11 @@ const IMG_COMPAT = `
 
 /* Empty-state hint shown when no collection is selected yet. */
 .pl-grid-empty{margin:16px auto 0;text-align:center}
+
+/* The prototype carried this as an inline style="margin-top:12px" on each
+ * panel heading. Same value, expressed once in CSS instead of three times in
+ * markup. */
+.pl-panel-head .pl-d2{margin-top:12px}
 `;
 
 /** Per-stylesheet additions appended after the ported rules. */
@@ -463,14 +468,24 @@ function splitDeclarations(body) {
 // The prototype declares its tokens across three :root blocks: V1's palette,
 // a block of fourteen base64 placeholder-art URIs, and V2's light palette.
 // The art tokens are dropped - those slots become real Shopify product media.
-const rootBlocks = entries
-  .filter((e) => !e.keyframes && !e.atRule && e.selector.trim() === ':root' && !e.media)
-  .map((e) =>
-    splitDeclarations(namespaceVars(e.body)).filter(
+const allRoots = entries
+  .filter((e) => !e.keyframes && !e.atRule && e.selector.trim() === ':root')
+  .map((e) => ({
+    media: e.media,
+    decls: splitDeclarations(namespaceVars(e.body)).filter(
       (d) => !/^--pl-p-[a-z0-9]+\s*:/.test(d)
-    )
-  )
-  .filter((decls) => decls.length > 0);
+    ),
+  }))
+  .filter((entry) => entry.decls.length > 0);
+
+const rootBlocks = allRoots.filter((r) => !r.media).map((r) => r.decls);
+
+/**
+ * Token overrides inside a media query. The prototype drops --sec-y from 34px
+ * to 22px below 760px, which is the entire mobile vertical rhythm - dropping
+ * it silently added 12px to every section gap on a phone.
+ */
+const responsiveRoots = allRoots.filter((r) => r.media);
 
 const renderRoot = (decls) => decls.map((d) => `  ${d};`).join('\n');
 
@@ -496,11 +511,62 @@ ${renderRoot(rootBlocks[0] || [])}
 ${renderRoot(rootBlocks[1] || [])}
 }
 
+${responsiveRoots
+  .map((r) => `${r.media}{\n  :root{\n  ${renderRoot(r.decls)}\n  }\n}`)
+  .join('\n')}
+
+/*
+ * Production override: text contrast.
+ *
+ * --pl-paper-3 is the prototype's muted ink, rgba(36,26,61,.56). On the light
+ * ground that resolves to #847f92, which is 3.87:1 against white - below the
+ * 4.5:1 WCAG AA minimum for body-size text. It is not a marginal case either:
+ * the token is used for every section eyebrow, the swipe hint, the combo fine
+ * print, the product count and every strikethrough compare-at price, so the
+ * entire secondary layer of the page fails.
+ *
+ * The alpha is raised to .64, which resolves to #6e6a80 at 5.0:1. That is the
+ * smallest change that clears AA with headroom, and at this size the visual
+ * difference is a shade - the design's intent, a quieter grey-violet, is
+ * unchanged.
+ *
+ * This is the one colour deviation from the prototype. See
+ * docs/PROTOTYPE-AUDIT.md.
+ */
+:root{
+  --pl-paper-3:rgba(36,26,61,.64);
+}
+
+/*
+ * Section spacing.
+ *
+ * The prototype's --sec-y is 34px, dropping to 22px below 760px. Here the
+ * merchant can also set it per section, which arrives as an inline
+ * --pl-section-spacing. An inline style beats a media query, so writing the
+ * setting straight into --pl-sec-y would silently discard the mobile
+ * tightening. Deriving it instead keeps both: the merchant's value on desktop,
+ * scaled by the prototype's own 34px -> 22px ratio on mobile. Written as a
+ * 22/34 multiplication rather than a rounded 0.647 so the default resolves to
+ * exactly 22px instead of 21.998px.
+ */
+.${PREFIX}scope{--${PREFIX}sec-y:var(--${PREFIX}section-spacing,34px)}
+@media(max-width:760px){
+  .${PREFIX}scope{--${PREFIX}sec-y:calc(var(--${PREFIX}section-spacing,34px) * 22 / 34)}
+}
+
 /*
  * Scoped base. Applied to the section root, never to body, so Dawn's own
  * typography, resets and colours are untouched outside Purelane sections.
+ *
+ * Everything below is wrapped in :where() so it contributes ZERO specificity.
+ * The prototype's resets were bare element selectors - \`a { color: inherit }\`
+ * at 0-0-1 - which any component class beat. Naively rewriting those as
+ * \`.pl-scope a\` raises them to 0-1-1 and they start winning instead: the
+ * first version of this file made every primary button inherit the body ink
+ * rather than its own colour. :where() keeps the reset behaviour without the
+ * specificity.
  */
-.${PREFIX}scope{
+:where(.${PREFIX}scope){
   font-family:'Inter',system-ui,-apple-system,sans-serif;
   color:var(--${PREFIX}paper);
   line-height:1.62;
@@ -508,18 +574,24 @@ ${renderRoot(rootBlocks[1] || [])}
   position:relative;
   z-index:2;
 }
-.${PREFIX}scope *,
-.${PREFIX}scope *::before,
-.${PREFIX}scope *::after{box-sizing:border-box;margin:0;padding:0}
-.${PREFIX}scope :is(img,svg){display:block;max-width:100%}
-.${PREFIX}scope a{color:inherit;text-decoration:none}
-.${PREFIX}scope button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+:where(.${PREFIX}scope) *,
+:where(.${PREFIX}scope) *::before,
+:where(.${PREFIX}scope) *::after{box-sizing:border-box;margin:0;padding:0}
+:where(.${PREFIX}scope) :where(img,svg){display:block;max-width:100%}
+:where(.${PREFIX}scope) :where(a){color:inherit;text-decoration:none}
+:where(.${PREFIX}scope) :where(button){font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+:where(.${PREFIX}scope) :where(ul){list-style:none}
 .${PREFIX}scope :focus-visible{outline:2px solid var(--${PREFIX}accent);outline-offset:3px;border-radius:6px}
-.${PREFIX}scope ul{list-style:none}
 
-/* The prototype relied on body{overflow-x:clip} to hide the water stage's
- * overhang. Containing it here keeps that off the global body. */
-.${PREFIX}scope{overflow-x:clip}
+/*
+ * Custom elements are display:inline until told otherwise. The prototype used
+ * plain divs here, so without this the stage, the section wrapper and the
+ * parallax host all collapse to inline boxes and the layout shifts.
+ */
+purelane-section,
+purelane-backdrop,
+purelane-hero-parallax,
+purelane-hero-stage{display:block}
 
 @media(prefers-reduced-motion:reduce){
   .${PREFIX}scope *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}

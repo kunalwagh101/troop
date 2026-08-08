@@ -130,3 +130,8 @@
 
 /* Empty-state hint shown when no collection is selected yet. */
 .pl-grid-empty{margin:16px auto 0;text-align:center}
+
+/* The prototype carried this as an inline style="margin-top:12px" on each
+ * panel heading. Same value, expressed once in CSS instead of three times in
+ * markup. */
+.pl-panel-head .pl-d2{margin-top:12px}
