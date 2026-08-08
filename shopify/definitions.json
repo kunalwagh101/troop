@@ -1,0 +1,128 @@
+{
+  "$comment": "Metafield and metaobject definitions used by the Purelane sections. Machine-readable companion to docs/METAFIELDS.md. Create them with `node tools/create-definitions.mjs` or by hand in the admin.",
+
+  "metafields": [
+    {
+      "$comment": "STANDARD Shopify definition, not a custom one. Deliberate: every major review app (Judge.me, Loox, Okendo, Yotpo, Shopify Product Reviews) writes here, so wiring one up later populates the cards with no theme change. Dawn's own card-product.liquid reads the same field. Create it from the admin's standard definition list rather than as a custom namespace.",
+      "ownerType": "PRODUCT",
+      "namespace": "reviews",
+      "key": "rating",
+      "name": "Product rating",
+      "type": "rating",
+      "standard": true,
+      "validations": [{ "name": "scale_min", "value": "1.0" }, { "name": "scale_max", "value": "5.0" }],
+      "usedBy": ["snippets/purelane-rating.liquid"]
+    },
+    {
+      "$comment": "Standard, same reasoning as above.",
+      "ownerType": "PRODUCT",
+      "namespace": "reviews",
+      "key": "rating_count",
+      "name": "Product rating count",
+      "type": "number_integer",
+      "standard": true,
+      "usedBy": ["snippets/purelane-rating.liquid"]
+    },
+    {
+      "$comment": "The corner pill: 'Best seller', 'Top rated', 'New'. Hardcoded in the prototype. Sold-out state overrides it automatically, so a merchant never has to remember to clear it.",
+      "ownerType": "PRODUCT",
+      "namespace": "purelane",
+      "key": "badge",
+      "name": "Card badge",
+      "description": "Short label shown in the top-left of the product card. Leave empty for none. Products that are sold out show 'Sold out' regardless.",
+      "type": "single_line_text_field",
+      "validations": [{ "name": "max", "value": "24" }],
+      "access": { "storefront": "PUBLIC_READ" },
+      "usedBy": ["snippets/purelane-badge.liquid"]
+    },
+    {
+      "$comment": "The one-line benefit under a product thumbnail inside a combo tray - 'Cuts grease instantly'. In the prototype this was written into the combo markup, which meant the same product described differently in different boxes.",
+      "ownerType": "PRODUCT",
+      "namespace": "purelane",
+      "key": "benefit",
+      "name": "Benefit line",
+      "description": "One short phrase describing what this product does, shown under its thumbnail in combo trays.",
+      "type": "single_line_text_field",
+      "validations": [{ "name": "max", "value": "40" }],
+      "access": { "storefront": "PUBLIC_READ" },
+      "usedBy": ["snippets/purelane-product-card.liquid"]
+    }
+  ],
+
+  "metaobjects": [
+    {
+      "type": "purelane_combo",
+      "name": "Purelane combo",
+      "$comment": "A pre-built box in the combos rail. A metaobject rather than section blocks because the same combo wants to appear in the rail, on a bundles landing page and in a cart upsell, and section blocks cannot be shared between sections.",
+      "displayNameKey": "title",
+      "access": { "storefront": "PUBLIC_READ" },
+      "capabilities": { "publishable": { "enabled": true } },
+      "fieldDefinitions": [
+        { "key": "title", "name": "Title", "type": "single_line_text_field", "required": true },
+        { "key": "flag", "name": "Flag", "type": "single_line_text_field", "description": "Corner ribbon, e.g. 'Most popular' or 'Best value'. Optional." },
+        {
+          "key": "bundle_product",
+          "name": "Bundle product",
+          "type": "product_reference",
+          "required": true,
+          "description": "The purchasable product this box maps to. Price, compare-at price and the saving all come from it - none of them are typed."
+        },
+        {
+          "key": "products",
+          "name": "Products shown",
+          "type": "list.product_reference",
+          "description": "The thumbnails in the tray, and what drives the '3 products' count. First three are shown."
+        },
+        { "key": "includes", "name": "Includes", "type": "multi_line_text_field", "description": "The 'Includes: ...' paragraph." },
+        { "key": "featured", "name": "Featured", "type": "boolean", "description": "Applies the promoted border and primary button." },
+        { "key": "cta_label", "name": "Button label", "type": "single_line_text_field" },
+        { "key": "cta_url", "name": "Button link", "type": "url", "description": "Leave empty to add the bundle product straight to cart instead of linking away." }
+      ]
+    },
+    {
+      "type": "purelane_bundle_tier",
+      "name": "Purelane bundle tier",
+      "$comment": "One 'pick any N for a flat price' tier. See snippets/purelane-tier-card.liquid for why this references a real product rather than carrying a typed price.",
+      "displayNameKey": "tag",
+      "access": { "storefront": "PUBLIC_READ" },
+      "capabilities": { "publishable": { "enabled": true } },
+      "fieldDefinitions": [
+        { "key": "tag", "name": "Tag", "type": "single_line_text_field", "required": true, "description": "'Starter', 'Most popular', 'Whole home'." },
+        { "key": "quantity", "name": "Quantity", "type": "number_integer", "required": true, "description": "The large number. Also divides the price for the per-product line." },
+        {
+          "key": "bundle_product",
+          "name": "Bundle product",
+          "type": "product_reference",
+          "required": true,
+          "description": "Price and compare-at price come from here. For true mix-and-match, leave the customer to build the cart and point cta_url at the builder instead."
+        },
+        { "key": "products", "name": "Products shown", "type": "list.product_reference", "description": "The thumbnail cluster. More than three switches to the tighter five-up layout." },
+        { "key": "benefits", "name": "Benefits", "type": "list.single_line_text_field", "description": "The ticked list." },
+        { "key": "featured", "name": "Featured", "type": "boolean" },
+        { "key": "cta_label", "name": "Button label", "type": "single_line_text_field" },
+        { "key": "cta_url", "name": "Button link", "type": "url" }
+      ]
+    },
+    {
+      "type": "purelane_review",
+      "name": "Purelane review",
+      "$comment": "A testimonial for the marquee. Kept separate from the reviews.rating product metafields, which are aggregate scores written by a review app: this is editorial pull-quote content chosen for the homepage.",
+      "displayNameKey": "title",
+      "access": { "storefront": "PUBLIC_READ" },
+      "capabilities": { "publishable": { "enabled": true } },
+      "fieldDefinitions": [
+        { "key": "title", "name": "Headline", "type": "single_line_text_field", "required": true },
+        { "key": "body", "name": "Review", "type": "multi_line_text_field", "required": true },
+        {
+          "key": "rating",
+          "name": "Stars",
+          "type": "number_integer",
+          "validations": [{ "name": "min", "value": "1" }, { "name": "max", "value": "5" }],
+          "description": "Drives the stars and the section's calculated aggregate."
+        },
+        { "key": "author", "name": "Author", "type": "single_line_text_field" },
+        { "key": "product", "name": "Product", "type": "product_reference", "description": "Shown after the author, e.g. '· Dishwash gel'." }
+      ]
+    }
+  ]
+}
