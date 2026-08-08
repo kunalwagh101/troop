@@ -41,6 +41,8 @@
   class="pl-glass-2 pl-rcard"
   {% if pl_is_dupe %}
     aria-hidden="true" inert
+  {% else %}
+    {{ shopify_attributes }}
   {% endif %}
 >
   {%- if pl_rating > 0 -%}

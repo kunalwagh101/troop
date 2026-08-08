@@ -32,7 +32,14 @@ import { PurelaneElement, prefersReducedMotion } from './purelane-base.js';
 class PurelaneHeroStage extends PurelaneElement {
   setup() {
     this.slides = Array.from(this.querySelectorAll('[data-pl-slide]'));
-    this.dots = Array.from(this.querySelectorAll('[data-pl-dot]'));
+
+    // The dots sit outside the stage, as a sibling: the stage is a fixed-height
+    // box and the dots sit below it. So they are looked up from the hero scope
+    // rather than from `this` - but still from a scoped ancestor, never from
+    // document, so two heroes on one page stay independent.
+    const scope = this.closest('[data-pl-hero-scope]') || this.parentElement || this;
+    this.dots = Array.from(scope.querySelectorAll('[data-pl-dot]'));
+
     if (this.slides.length < 2) return;
 
     this.index = 0;

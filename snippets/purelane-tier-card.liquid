@@ -76,7 +76,7 @@
   assign pl_form_id = 'pl-tier-' | append: section_id | append: '-' | append: pl_bundle.id
 -%}
 
-<article class="{{ pl_classes }}">
+<article class="{{ pl_classes }}" {{ shopify_attributes }}>
   {%- if tier.tag.value != blank -%}
     <span class="pl-tag">{{ tier.tag.value }}</span>
   {%- endif -%}

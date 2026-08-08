@@ -65,7 +65,7 @@
   assign pl_form_id = 'pl-combo-' | append: section_id | append: '-' | append: pl_bundle.id
 -%}
 
-<article class="{{ pl_classes }}">
+<article class="{{ pl_classes }}" {{ shopify_attributes }}>
   <div class="pl-tray">
     {%- if pl_on_sale -%}
       <span class="pl-save">{{ 'purelane.combos.you_save' | t: amount: pl_saving_money }}</span>

@@ -105,6 +105,7 @@
               {%- if block.settings.review != blank -%}
                 {%- render 'purelane-review-card',
                   review: block.settings.review,
+                  shopify_attributes: block.shopify_attributes,
                   heading_tag: section.settings.card_heading_tag,
                   decorative: pass
                 -%}

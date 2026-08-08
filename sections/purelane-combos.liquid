@@ -62,6 +62,7 @@
             {%- if block.settings.combo != blank -%}
               {%- render 'purelane-combo-card',
                 combo: block.settings.combo,
+                shopify_attributes: block.shopify_attributes,
                 heading_tag: section.settings.card_heading_tag,
                 fine_print: section.settings.fine_print,
                 section_id: section.id
