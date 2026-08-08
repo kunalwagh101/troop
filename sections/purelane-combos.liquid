@@ -1,0 +1,177 @@
+{% comment %}
+  Purelane / 03 Best-selling combos
+  ---------------------------------------------------------------------------
+  A horizontally scrolling rail of pre-built boxes.
+
+  The rail is CSS scroll-snap, exactly as the prototype had it, so there is no
+  carousel JavaScript here at all - native scrolling already gives momentum,
+  touch, trackpad, shift+wheel and keyboard for free. Two accessibility
+  additions the prototype was missing:
+
+    * tabindex="0" and a group role on the scroller, so a keyboard user can
+      focus the rail and page through it with arrow keys. Without it, an
+      overflow container is reachable only by tabbing through every card.
+    * the swipe cue is aria-hidden, since it describes a gesture rather than
+      content, and is paired with real text for screen reader users.
+
+  Each card is a purelane_combo metaobject; see snippets/purelane-combo-card.
+{% endcomment %}
+
+{{ 'purelane-tokens.css' | asset_url | stylesheet_tag }}
+{{ 'purelane-fonts.css' | asset_url | stylesheet_tag }}
+{{ 'purelane-shared.css' | asset_url | stylesheet_tag }}
+{{ 'section-purelane-combos.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'purelane-section.js' | asset_url }}" type="module"></script>
+
+{%- liquid
+  assign combo_blocks = section.blocks | where: 'type', 'combo'
+  assign has_combos = false
+  for block in combo_blocks
+    if block.settings.combo != blank
+      assign has_combos = true
+      break
+    endif
+  endfor
+-%}
+
+<section
+  class="pl-scope pl-sec"
+  data-purelane-section
+  data-pl-scene="{{ section.settings.scene }}"
+  style="--pl-sec-y:{{ section.settings.section_spacing }}px"
+  {{ section.shopify_attributes }}
+>
+  <purelane-section>
+    <div class="pl-wrap">
+      {%- render 'purelane-section-head',
+        kicker: section.settings.kicker,
+        heading: section.settings.heading,
+        heading_tag: section.settings.heading_tag,
+        lede: section.settings.lede,
+        show_rule: section.settings.show_rule
+      -%}
+
+      {%- if has_combos -%}
+        <div
+          class="pl-comborail pl-rv"
+          tabindex="0"
+          role="group"
+          aria-label="{{ section.settings.heading | default: 'Combos' | escape }}"
+        >
+          {%- for block in combo_blocks -%}
+            {%- if block.settings.combo != blank -%}
+              {%- render 'purelane-combo-card',
+                combo: block.settings.combo,
+                heading_tag: section.settings.card_heading_tag,
+                fine_print: section.settings.fine_print,
+                section_id: section.id
+              -%}
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+
+        {%- if section.settings.swipe_cue != blank -%}
+          <p class="pl-swipecue">
+            {%- render 'purelane-icon', icon: 'arrow' -%}
+            {{ section.settings.swipe_cue }}
+          </p>
+        {%- endif -%}
+      {%- else -%}
+        <p class="pl-lede pl-grid-empty">{{ 'purelane.combos.empty' | t }}</p>
+      {%- endif -%}
+    </div>
+  </purelane-section>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane combos",
+  "tag": "section",
+  "class": "purelane-section purelane-combos-section",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "kicker", "label": "Eyebrow", "default": "Pre-built to save you money" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Best selling combos" },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading level",
+      "options": [
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "text",
+      "id": "lede",
+      "label": "Supporting text",
+      "default": "Swipe through the boxes people order most. Each one is already priced below buying the same products on their own."
+    },
+    { "type": "checkbox", "id": "show_rule", "label": "Show leaf divider", "default": true },
+    {
+      "type": "select",
+      "id": "card_heading_tag",
+      "label": "Card heading level",
+      "options": [
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" }
+      ],
+      "default": "h3"
+    },
+    {
+      "type": "text",
+      "id": "fine_print",
+      "label": "Fine print under each price",
+      "default": "Inclusive of all taxes · COD available"
+    },
+    { "type": "text", "id": "swipe_cue", "label": "Swipe hint", "default": "Swipe for more" },
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "range",
+      "id": "scene",
+      "label": "Backdrop depth",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "section_spacing",
+      "label": "Vertical spacing",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 34
+    }
+  ],
+  "blocks": [
+    {
+      "type": "combo",
+      "name": "Combo",
+      "settings": [
+        {
+          "type": "metaobject",
+          "id": "combo",
+          "metaobject_type": "purelane_combo",
+          "label": "Combo",
+          "info": "Create these under Content > Metaobjects. See docs/METAFIELDS.md."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane combos",
+      "blocks": [
+        { "type": "combo" },
+        { "type": "combo" },
+        { "type": "combo" },
+        { "type": "combo" }
+      ]
+    }
+  ]
+}
+{% endschema %}

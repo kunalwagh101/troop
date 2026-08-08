@@ -1,0 +1,113 @@
+{% comment %}
+  Purelane / scene backdrop
+  ---------------------------------------------------------------------------
+  The fixed water stage that sits behind everything, crossfading through four
+  depths as the page scrolls.
+
+  In the prototype this markup lived directly in <body>, above every section,
+  and the crossfade was driven by data-scene attributes hardcoded onto each
+  section in document order. That cannot survive the theme editor: reordering
+  or removing sections desynchronises the backdrop from the page.
+
+  Here it is a section of its own. Add it once, anywhere - position in the
+  template does not matter, because it is position:fixed - and every Purelane
+  section declares which depth it wants through its own "Backdrop depth"
+  setting. assets/purelane-backdrop.js discovers those at runtime.
+
+  Two performance changes from the prototype:
+
+    * The four water layers were 21 KB of inline SVG in the HTML of every page.
+      They are now separate assets, so they are cached once by the CDN instead
+      of re-downloaded with every navigation, and the HTML is 21 KB smaller.
+
+    * That also fixes a real bug. Layers A and B each defined SVG gradients
+      with ids "cg", "wf" and "wf2". Two elements with the same id in one
+      document means the second layer's gradients resolve against the first
+      layer's definitions. As separate files the ids are scoped per file.
+
+  The whole stage is decorative and marked aria-hidden.
+{% endcomment %}
+
+{{ 'purelane-tokens.css' | asset_url | stylesheet_tag }}
+{{ 'section-purelane-backdrop.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'purelane-backdrop.js' | asset_url }}" type="module"></script>
+
+{%- liquid
+  # The prototype's sixteen bubbles, kept verbatim so the motion is identical.
+  # Each entry is left%,size,duration,delay,drift.
+  assign bubbles = '91.9,6.7,21.5,19.0,-11|43.4,5.7,26.8,16.1,-11|96.6,6.2,13.7,10.3,38|6.0,3.6,24.4,10.6,3|70.3,3.3,20.9,9.2,-39|67.7,4.0,27.0,16.5,-5|2.1,7.1,22.0,3.1,-37|69.4,8.1,21.9,10.7,-24|64.1,8.2,17.3,9.0,2|21.8,7.1,15.7,18.4,-13|61.9,6.6,26.3,7.2,-23|45.9,8.9,24.3,7.2,20|52.5,3.3,20.2,19.6,-31|11.1,7.9,20.4,10.8,-40|7.6,6.4,19.5,0.2,-26|18.6,9.0,24.5,8.7,13' | split: '|'
+  assign bubble_count = section.settings.bubble_count
+-%}
+
+<purelane-backdrop class="pl-scope" data-purelane-section {{ section.shopify_attributes }}>
+  <div class="pl-scenes" data-pl-stage data-d="1" aria-hidden="true">
+    <div class="pl-scene pl-s1 pl-on" data-pl-scene-layer></div>
+    <div class="pl-scene pl-s2" data-pl-scene-layer></div>
+    <div class="pl-scene pl-s3" data-pl-scene-layer></div>
+    <div class="pl-scene pl-s4" data-pl-scene-layer></div>
+
+    {%- if section.settings.show_water -%}
+      <div class="pl-water">
+        {%- for layer in 'a,b,c,s' | split: ',' -%}
+          <div class="pl-wl pl-wl-{{ layer }}" data-pl-water-layer>
+            <img
+              class="pl-sv"
+              src="{{ 'purelane-water-' | append: layer | append: '.svg' | asset_url }}"
+              alt=""
+              role="presentation"
+              loading="lazy"
+              decoding="async"
+              width="1800"
+              height="1100"
+            >
+          </div>
+        {%- endfor -%}
+
+        {%- if bubble_count > 0 -%}
+          <div class="pl-bub">
+            {%- for bubble in bubbles limit: bubble_count -%}
+              {%- assign b = bubble | split: ',' -%}
+              <span
+                style="--pl-x:{{ b[0] }}%;--pl-s:{{ b[1] }}px;--pl-dur:{{ b[2] }}s;--pl-dly:{{ b[3] }}s;--pl-drift:{{ b[4] }}px"
+              ></span>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="pl-vig"></div>
+  </div>
+</purelane-backdrop>
+
+{% schema %}
+{
+  "name": "Purelane backdrop",
+  "tag": "div",
+  "class": "purelane-backdrop-section",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Add this once, anywhere in the template. It is fixed behind the page, so its position in this list does not matter. Each Purelane section chooses its own depth."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_water",
+      "label": "Show water layers",
+      "default": true,
+      "info": "Turn off for a plain gradient backdrop. Saves four image requests and four compositing layers."
+    },
+    {
+      "type": "range",
+      "id": "bubble_count",
+      "label": "Bubbles",
+      "min": 0,
+      "max": 16,
+      "step": 1,
+      "default": 16,
+      "info": "Each bubble is a separately animating element. Lower this on stores with a lot of mobile traffic. Bubbles are hidden entirely under reduced motion and below 760px."
+    }
+  ],
+  "presets": [{ "name": "Purelane backdrop" }]
+}
+{% endschema %}

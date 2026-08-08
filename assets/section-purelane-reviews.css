@@ -35,3 +35,24 @@
 .pl-rcard .pl-who b{color:#01423b}
 @keyframes pl-marq{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 
+
+/* ---------------------------------------------------------------------------
+ * Reduced motion.
+ *
+ * The global reduced-motion rule collapses every animation to 0.01ms. For a
+ * marquee that is wrong: instead of stopping, it teleports to its end state
+ * (translate3d(-50%)) and leaves the rail scrolled halfway with the duplicate
+ * track showing. The animation has to be removed outright, and the rail made
+ * scrollable so the reviews stay reachable.
+ * ------------------------------------------------------------------------- */
+@media(prefers-reduced-motion:reduce){
+  .pl-revtrack{animation:none!important;width:auto}
+  .pl-revrail{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
+  /* The duplicated half exists only to make the loop seamless. With no loop
+   * it is redundant, and it is aria-hidden, so hide it visually too. */
+  .pl-revtrack [aria-hidden="true"].pl-rcard{display:none}
+}
+
+/* A keyboard user must be able to reach the rail itself, since its content
+ * overflows. Focusing it pauses the marquee via :focus-within above. */
+.pl-revrail:focus-visible{outline:2px solid var(--pl-accent);outline-offset:3px}

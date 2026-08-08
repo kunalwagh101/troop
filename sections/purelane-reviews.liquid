@@ -1,0 +1,210 @@
+{% comment %}
+  Purelane / 05 Reviews rail
+  ---------------------------------------------------------------------------
+  An auto-scrolling marquee of review cards.
+
+  How the marquee works, and why the cards are rendered twice
+  -----------------------------------------------------------
+  The track animates from translate3d(0) to translate3d(-50%). For that to
+  loop seamlessly the track has to hold two identical copies of the list: by
+  the time the first copy has scrolled fully out of view, the second is exactly
+  where the first started, and the animation restarts invisibly.
+
+  The prototype did this too - ten cards in the DOM, five unique - but shipped
+  the duplicates as ordinary content. To a screen reader that is every review
+  read out twice. Here the second copy is aria-hidden and its links removed
+  from the tab order, so it is purely decorative.
+
+  Aggregate figures
+  -----------------
+  "4.8 from 8,000+ reviews" was hardcoded. It is now either typed by the
+  merchant or, better, computed from the reviews themselves - set the source
+  to "Calculate from reviews" and it averages the rated entries.
+{% endcomment %}
+
+{{ 'purelane-tokens.css' | asset_url | stylesheet_tag }}
+{{ 'purelane-fonts.css' | asset_url | stylesheet_tag }}
+{{ 'purelane-shared.css' | asset_url | stylesheet_tag }}
+{{ 'section-purelane-reviews.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'purelane-section.js' | asset_url }}" type="module"></script>
+
+{%- liquid
+  assign review_blocks = section.blocks | where: 'type', 'review'
+
+  assign reviews = ''
+  assign total = 0
+  assign rated = 0
+  for block in review_blocks
+    assign review = block.settings.review
+    if review != blank
+      assign rating = review.rating.value | plus: 0
+      if rating > 0
+        assign total = total | plus: rating
+        assign rated = rated | plus: 1
+      endif
+    endif
+  endfor
+
+  assign average = 0
+  if rated > 0
+    assign average = total | times: 1.0 | divided_by: rated | round: 1
+  endif
+
+  assign aggregate = section.settings.aggregate_text
+  if section.settings.aggregate_source == 'calculated' and rated > 0
+    assign aggregate = 'purelane.reviews.aggregate' | t: rating: average, count: rated
+  endif
+-%}
+
+<section
+  class="pl-scope pl-sec pl-revband"
+  data-purelane-section
+  data-pl-scene="{{ section.settings.scene }}"
+  style="--pl-sec-y:{{ section.settings.section_spacing }}px"
+  {{ section.shopify_attributes }}
+>
+  <purelane-section>
+    {%- if section.settings.kicker != blank
+      or aggregate != blank
+      or section.settings.secondary_text != blank
+    -%}
+      <div class="pl-wrap">
+        <div class="pl-revhead pl-rv">
+          {%- if section.settings.kicker != blank -%}
+            <span class="pl-kicker">{{ section.settings.kicker }}</span>
+          {%- endif -%}
+
+          {%- if aggregate != blank -%}
+            <span class="pl-agg">
+              <span class="pl-st" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+              {{ aggregate }}
+            </span>
+          {%- endif -%}
+
+          {%- if section.settings.secondary_text != blank -%}
+            <span class="pl-agg">{{ section.settings.secondary_text }}</span>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- if review_blocks.size > 0 -%}
+      <div
+        class="pl-revrail pl-rv"
+        tabindex="0"
+        role="group"
+        aria-label="{{ 'purelane.reviews.label' | t }}"
+      >
+        <div class="pl-revtrack">
+          {%- comment -%}
+            Pass 1: the real reviews. Pass 2: the same list marked decorative,
+            purely to make the -50% loop seamless.
+          {%- endcomment -%}
+          {%- for pass in (1..2) -%}
+            {%- for block in review_blocks -%}
+              {%- if block.settings.review != blank -%}
+                {%- render 'purelane-review-card',
+                  review: block.settings.review,
+                  heading_tag: section.settings.card_heading_tag,
+                  decorative: pass
+                -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- else -%}
+      <div class="pl-wrap">
+        <p class="pl-lede pl-grid-empty">{{ 'purelane.reviews.empty' | t }}</p>
+      </div>
+    {%- endif -%}
+  </purelane-section>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane reviews rail",
+  "tag": "section",
+  "class": "purelane-section purelane-reviews-section",
+  "settings": [
+    { "type": "header", "content": "Header" },
+    { "type": "text", "id": "kicker", "label": "Eyebrow", "default": "That's what they said" },
+    {
+      "type": "select",
+      "id": "aggregate_source",
+      "label": "Aggregate rating",
+      "options": [
+        { "value": "calculated", "label": "Calculate from the reviews below" },
+        { "value": "manual", "label": "Type it myself" }
+      ],
+      "default": "calculated",
+      "info": "Calculating keeps the headline figure honest as reviews are added or removed."
+    },
+    {
+      "type": "text",
+      "id": "aggregate_text",
+      "label": "Aggregate text",
+      "default": "4.8 from 8,000+ reviews",
+      "info": "Used when the source above is set to type it myself."
+    },
+    { "type": "text", "id": "secondary_text", "label": "Secondary stat", "default": "Loved by 12 lakh+ homes" },
+    {
+      "type": "select",
+      "id": "card_heading_tag",
+      "label": "Card heading level",
+      "options": [
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" }
+      ],
+      "default": "h3"
+    },
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "range",
+      "id": "scene",
+      "label": "Backdrop depth",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "section_spacing",
+      "label": "Vertical spacing",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 34
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        {
+          "type": "metaobject",
+          "id": "review",
+          "metaobject_type": "purelane_review",
+          "label": "Review",
+          "info": "Create these under Content > Metaobjects. See docs/METAFIELDS.md."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane reviews rail",
+      "blocks": [
+        { "type": "review" },
+        { "type": "review" },
+        { "type": "review" },
+        { "type": "review" },
+        { "type": "review" }
+      ]
+    }
+  ]
+}
+{% endschema %}

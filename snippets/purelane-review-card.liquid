@@ -1,0 +1,74 @@
+{% comment %}
+  Purelane / review card
+  ---------------------------------------------------------------------------
+  One card in the reviews marquee, from a `purelane_review` metaobject.
+
+  Fields (see docs/METAFIELDS.md):
+    title    single_line_text_field
+    body     multi_line_text_field
+    rating   number_integer            1-5
+    author   single_line_text_field
+    product  product_reference         optional, shown as "· Dishwash gel"
+
+  The `decorative` parameter is what makes the marquee accessible. The track
+  renders the list twice so the -50% loop is seamless; the second pass is
+  presentational only. When decorative is 2 the card is hidden from the
+  accessibility tree and made inert, so screen readers and keyboard users see
+  each review exactly once.
+
+  The stars are drawn with characters, as in the prototype, but the accessible
+  name is the rating in words - "Rated 5 out of 5" - rather than five
+  asterisks read aloud.
+
+  Accepts:
+    review       - the metaobject (required).
+    heading_tag  - 'h3' by default.
+    decorative   - 1 for the real pass, 2 for the duplicate.
+{% endcomment %}
+
+{%- liquid
+  assign pl_heading = heading_tag | default: 'h3'
+  assign pl_rating = review.rating.value | plus: 0
+  assign pl_is_dupe = false
+  if decorative == 2
+    assign pl_is_dupe = true
+  endif
+
+  assign pl_product = review.product.value
+-%}
+
+<article
+  class="pl-glass-2 pl-rcard"
+  {% if pl_is_dupe %}
+    aria-hidden="true" inert
+  {% endif %}
+>
+  {%- if pl_rating > 0 -%}
+    <div class="pl-st">
+      <span aria-hidden="true">
+        {%- for i in (1..pl_rating) -%}&#9733;{%- endfor -%}
+      </span>
+      {%- unless pl_is_dupe -%}
+        <span class="visually-hidden">
+          {{- 'purelane.reviews.rated' | t: rating: pl_rating -}}
+        </span>
+      {%- endunless -%}
+    </div>
+  {%- endif -%}
+
+  {%- if review.title.value != blank -%}
+    <{{ pl_heading }} class="pl-rcard__title">{{ review.title.value }}</{{ pl_heading }}>
+  {%- endif -%}
+
+  {%- if review.body.value != blank -%}
+    <p>{{ review.body.value }}</p>
+  {%- endif -%}
+
+  <div class="pl-who">
+    {%- render 'purelane-icon', icon: 'check' -%}
+    <b>{{ review.author.value | default: 'Verified buyer' }}</b>
+    {%- if pl_product != blank -%}
+      <span>&middot; {{ pl_product.title }}</span>
+    {%- endif -%}
+  </div>
+</article>

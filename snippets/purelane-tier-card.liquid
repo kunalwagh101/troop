@@ -1,0 +1,163 @@
+{% comment %}
+  Purelane / bundle tier card
+  ---------------------------------------------------------------------------
+  One "pick any N for a flat price" tier, from a `purelane_bundle_tier`
+  metaobject.
+
+  Fields (see docs/METAFIELDS.md):
+    tag             single_line_text_field    "Starter" / "Most popular"
+    quantity        number_integer            the big number
+    bundle_product  product_reference         price and compare_at come from here
+    products        list.product_reference    the thumbnail cluster
+    benefits        list.single_line_text_field
+    featured        boolean                   promoted border treatment
+    cta_label       single_line_text_field
+    cta_url         url
+
+  A note on the pricing model, because this is the part of the brief that says
+  "where a native field doesn't exist, solve it properly":
+
+  A tier is a claim about a cart ("any three products, ₹499"), not about a
+  single SKU, and Liquid cannot enforce that. Pricing it honestly needs one of:
+
+    1. A real bundle product per tier, which is what bundle_product is for.
+       Price and saving then come from Shopify and the tier is purchasable.
+       This is the default and what the seed data uses.
+    2. Shopify Bundles (the first-party app) or a Cart Transform Function, for
+       genuine mix-and-match where the customer chooses the products.
+
+  The theme supports (1) directly and links out for (2) via cta_url. What it
+  deliberately does not do is let a merchant type "₹499" into a text field
+  next to a cart that will charge something else. The per-unit line is
+  computed from the real price divided by the quantity.
+{% endcomment %}
+
+{%- liquid
+  assign pl_bundle = tier.bundle_product.value
+  assign pl_products = tier.products.value
+  assign pl_quantity = tier.quantity.value | plus: 0
+  if pl_quantity == 0
+    assign pl_quantity = pl_products.size
+  endif
+
+  assign pl_variant = pl_bundle.selected_or_first_available_variant
+  assign pl_price = pl_variant.price
+  assign pl_compare = pl_variant.compare_at_price
+
+  assign pl_on_sale = false
+  if pl_compare and pl_compare > pl_price
+    assign pl_on_sale = true
+  endif
+
+  assign pl_unit = 0
+  if pl_quantity > 0 and pl_price > 0
+    assign pl_unit = pl_price | divided_by: pl_quantity
+    assign pl_unit_money = pl_unit | money
+  endif
+
+  assign pl_featured = tier.featured.value
+
+  assign pl_classes = 'pl-glass pl-tier pl-rv'
+  if pl_featured
+    assign pl_classes = pl_classes | append: ' pl-best'
+  endif
+  if reveal_delay and reveal_delay > 0
+    assign pl_classes = pl_classes | append: ' pl-rv-d' | append: reveal_delay
+  endif
+
+  # The prototype tightens the thumbnails once there are five of them.
+  assign pl_pix_classes = 'pl-tierpix'
+  if pl_products.size > 3
+    assign pl_pix_classes = 'pl-tierpix pl-five'
+  endif
+
+  assign pl_cta_label = tier.cta_label.value | default: 'Build this box'
+  assign pl_cta_url = tier.cta_url.value
+  assign pl_form_id = 'pl-tier-' | append: section_id | append: '-' | append: pl_bundle.id
+-%}
+
+<article class="{{ pl_classes }}">
+  {%- if tier.tag.value != blank -%}
+    <span class="pl-tag">{{ tier.tag.value }}</span>
+  {%- endif -%}
+
+  {%- if pl_products.size > 0 -%}
+    <div class="{{ pl_pix_classes }}" aria-hidden="true">
+      {%- for product in pl_products limit: 5 -%}
+        <span class="pl-pimg">
+          {%- render 'purelane-product-media',
+            product: product,
+            sizes: '62px',
+            widths: '62,90,124,186',
+            aspect: '0.64'
+          -%}
+        </span>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+
+  {%- if pl_quantity > 0 -%}
+    <div class="pl-qty">
+      {{ pl_quantity }}
+      <small>{{ 'purelane.bundles.products' | t: count: pl_quantity }}</small>
+    </div>
+  {%- endif -%}
+
+  {%- if pl_bundle != blank -%}
+    <div class="pl-price">
+      {{ pl_price | money }}
+      {%- if pl_on_sale -%}
+        <s>
+          <span class="visually-hidden">{{ 'products.product.regular_price' | t }}</span>
+          {{- pl_compare | money -}}
+        </s>
+      {%- endif -%}
+    </div>
+
+    {%- if pl_unit > 0 -%}
+      <p class="pl-body-s pl-tier__unit">
+        {{ 'purelane.bundles.per_product' | t: amount: pl_unit_money }}
+      </p>
+    {%- endif -%}
+  {%- endif -%}
+
+  {%- assign pl_benefits = tier.benefits.value -%}
+  {%- if pl_benefits.size > 0 -%}
+    <ul>
+      {%- for benefit in pl_benefits -%}
+        <li>
+          {%- render 'purelane-icon', icon: 'check' -%}
+          {{ benefit }}
+        </li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+
+  {%- if pl_cta_url != blank -%}
+    <a
+      class="pl-btn {% if pl_featured %}pl-btn-primary{% else %}pl-btn-ghost{% endif %}"
+      href="{{ pl_cta_url }}"
+    >
+      {{ pl_cta_label }}
+      <span class="visually-hidden">&mdash; {{ tier.tag.value }}</span>
+      {%- if pl_featured -%}
+        {%- render 'purelane-icon', icon: 'arrow' -%}
+      {%- endif -%}
+    </a>
+  {%- elsif pl_bundle.available -%}
+    {%- form 'product', pl_bundle, id: pl_form_id, class: 'pl-tier__form', novalidate: 'novalidate' -%}
+      <input type="hidden" name="id" value="{{ pl_variant.id }}">
+      <button
+        type="submit"
+        name="add"
+        class="pl-btn {% if pl_featured %}pl-btn-primary{% else %}pl-btn-ghost{% endif %}"
+      >
+        {{ pl_cta_label }}
+        <span class="visually-hidden">&mdash; {{ tier.tag.value }}</span>
+        {%- if pl_featured -%}
+          {%- render 'purelane-icon', icon: 'arrow' -%}
+        {%- endif -%}
+      </button>
+    {%- endform -%}
+  {%- endif -%}
+</article>

@@ -274,7 +274,6 @@
       "announcement": "Announcement",
       "announcement_bar": "Announcement bar"
     },
-
     "header": {
       "announcement": "Announcement",
       "menu": "Menu",
@@ -528,6 +527,53 @@
       "max_characters": "{{ max_chars }} characters max",
       "send_on": "YYYY-MM-DD",
       "send_on_label": "Send on (optional)"
+    }
+  },
+  "purelane": {
+    "badges": {
+      "new": "New"
+    },
+    "price": {
+      "save_percent": "{{ percent }}% off",
+      "save_amount": "Save {{ amount }}"
+    },
+    "rating": {
+      "count": {
+        "one": "{{ count }} review",
+        "other": "{{ count }} reviews"
+      }
+    },
+    "hero": {
+      "promises": "Product promises",
+      "carousel": "Carousel",
+      "carousel_label": "Featured bundles",
+      "choose_slide": "Choose a bundle to preview"
+    },
+    "grid": {
+      "placeholder_title": "Example product",
+      "choose_collection": "Choose a collection in the theme editor to show real products here."
+    },
+    "combos": {
+      "you_save": "You save {{ amount }}",
+      "product_count": {
+        "one": "{{ count }} product",
+        "other": "{{ count }} products"
+      },
+      "empty": "Add a combo block and pick a combo metaobject to show boxes here."
+    },
+    "bundles": {
+      "products": {
+        "one": "Product",
+        "other": "Products"
+      },
+      "per_product": "Flat {{ amount }} per product",
+      "empty": "Add a tier block and pick a bundle tier metaobject to show tiers here."
+    },
+    "reviews": {
+      "label": "Customer reviews",
+      "rated": "Rated {{ rating }} out of 5",
+      "aggregate": "{{ rating }} from {{ count }} reviews",
+      "empty": "Add a review block and pick a review metaobject to show reviews here."
     }
   }
 }

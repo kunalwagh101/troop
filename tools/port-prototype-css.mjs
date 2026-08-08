@@ -131,7 +131,10 @@ const IMG_COMPAT = `
 .pl-pimg{display:block;flex:0 0 auto;position:relative}
 .pl-pimg > img,
 .pl-pimg > svg,
-.pl-pimg .pl-media-placeholder{
+.pl-pimg .pl-media-placeholder,
+.pl-hp > img,
+.pl-hp > svg,
+.pl-hp .pl-media-placeholder{
   display:block;
   height:100%;
   width:auto;
@@ -143,7 +146,54 @@ const IMG_COMPAT = `
 /* No-image products keep the same box so the grid never reflows. */
 .pl-media-placeholder{display:grid;place-items:center;width:100%;height:100%;opacity:.42}
 .pl-media-placeholder__svg{width:100%;height:100%;object-fit:contain}
+
+/* ---------------------------------------------------------------------------
+ * Add-to-cart forms.
+ *
+ * The prototype's "Add to cart" was a bare <button> with no form around it.
+ * A real one has to POST to /cart/add, which introduces a <form> between the
+ * card and its button. These rules keep that wrapper from disturbing the
+ * layout the ported rules describe.
+ * ------------------------------------------------------------------------- */
+.pl-card__form,
+.pl-combo__form{display:contents}
+
+/* A disabled control still has to read as unavailable, not just look flat. */
+.pl-btn[disabled]{opacity:.55;cursor:not-allowed}
+.pl-btn[disabled]:hover{transform:none}
+
+/* Long product titles must wrap rather than spill out of the card. */
+.pl-card__title{overflow-wrap:anywhere;hyphens:auto}
+
+/* Empty-state hint shown when no collection is selected yet. */
+.pl-grid-empty{margin:16px auto 0;text-align:center}
 `;
+
+/** Per-stylesheet additions appended after the ported rules. */
+const ADDITIONS = {
+  reviews: `
+/* ---------------------------------------------------------------------------
+ * Reduced motion.
+ *
+ * The global reduced-motion rule collapses every animation to 0.01ms. For a
+ * marquee that is wrong: instead of stopping, it teleports to its end state
+ * (translate3d(-50%)) and leaves the rail scrolled halfway with the duplicate
+ * track showing. The animation has to be removed outright, and the rail made
+ * scrollable so the reviews stay reachable.
+ * ------------------------------------------------------------------------- */
+@media(prefers-reduced-motion:reduce){
+  .pl-revtrack{animation:none!important;width:auto}
+  .pl-revrail{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
+  /* The duplicated half exists only to make the loop seamless. With no loop
+   * it is redundant, and it is aria-hidden, so hide it visually too. */
+  .pl-revtrack [aria-hidden="true"].pl-rcard{display:none}
+}
+
+/* A keyboard user must be able to reach the rail itself, since its content
+ * overflows. Focusing it pauses the marquee via :focus-within above. */
+.pl-revrail:focus-visible{outline:2px solid var(--pl-accent);outline-offset:3px}
+`,
+};
 
 const KEYFRAMES_IN_SCOPE = new Set([
   'drift-a', 'drift-b', 'shaft-sway', 'surface', 'rise', 'marq',
@@ -504,6 +554,7 @@ let total = 0;
 for (const [bucket, list] of Object.entries(buckets)) {
   let css = render(list, TITLES[bucket]);
   if (bucket === 'shared') css += IMG_COMPAT;
+  if (ADDITIONS[bucket]) css += ADDITIONS[bucket];
   const out = path.join(ROOT, 'assets', OUT_NAMES[bucket]);
   fs.writeFileSync(out, css);
   total += Buffer.byteLength(css);

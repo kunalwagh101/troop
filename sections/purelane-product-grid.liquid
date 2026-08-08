@@ -1,0 +1,191 @@
+{% comment %}
+  Purelane / 02 Shop - product grid
+  ---------------------------------------------------------------------------
+  A collection rendered through the shared product card.
+
+  What the prototype had here
+  ---------------------------
+  Eight hardcoded cards. Worth saying plainly: they are four products written
+  out twice. Cards 1-4 and cards 5-8 have identical titles, ratings and prices
+  - "Tap cleaner & limescale remover, ★ 4.8 · 237 reviews, ₹200/₹299" appears
+  in both halves. The two halves differ only in how the bottle is drawn: the
+  first four use a flat CSS placeholder rectangle, the second four an inline
+  SVG illustration. It reads like the designer pasted a second treatment in to
+  compare them and left both.
+
+  So the eight-card grid is not a design decision about eight products; it is
+  a four-product grid shown twice. Here it is one card component over a real
+  collection, and the count is a setting.
+
+  The three seed edge cases the brief asks for all land in this section, and
+  each is handled rather than avoided:
+    * sold out       -> badge flips to "Sold out", button disabled, no form
+    * no image       -> Shopify placeholder in a box of the same aspect ratio
+    * very long title-> wraps, does not truncate, does not push the price row
+                        out of alignment (the card is a flex column with the
+                        price pinned by margin-top:auto)
+{% endcomment %}
+
+{{ 'purelane-tokens.css' | asset_url | stylesheet_tag }}
+{{ 'purelane-fonts.css' | asset_url | stylesheet_tag }}
+{{ 'purelane-shared.css' | asset_url | stylesheet_tag }}
+{{ 'section-purelane-product-grid.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'purelane-section.js' | asset_url }}" type="module"></script>
+
+{%- liquid
+  assign collection = section.settings.collection
+  assign limit = section.settings.products_to_show
+  assign products = collection.products | slice: 0, limit
+
+  # With no collection chosen the section still has to render something in the
+  # editor, otherwise a merchant adding it sees an empty box and no clue why.
+  assign is_placeholder = false
+  if collection == blank or collection.products.size == 0
+    assign is_placeholder = true
+  endif
+-%}
+
+<section
+  class="pl-scope pl-sec"
+  data-purelane-section
+  data-pl-scene="{{ section.settings.scene }}"
+  style="--pl-sec-y:{{ section.settings.section_spacing }}px"
+  {{ section.shopify_attributes }}
+>
+  <purelane-section>
+    <div class="pl-wrap">
+      {%- render 'purelane-section-head',
+        kicker: section.settings.kicker,
+        heading: section.settings.heading,
+        heading_tag: section.settings.heading_tag,
+        lede: section.settings.lede,
+        show_rule: section.settings.show_rule
+      -%}
+
+      {%- if is_placeholder -%}
+        <div class="pl-shelf">
+          {%- for i in (1..4) -%}
+            <article class="pl-glass pl-card pl-rv pl-in">
+              <div class="pl-shot">
+                <span class="pl-pimg">
+                  <div class="pl-media-placeholder">
+                    {{ 'product-1' | placeholder_svg_tag: 'pl-media-placeholder__svg' }}
+                  </div>
+                </span>
+              </div>
+              <p class="pl-card__title">{{ 'purelane.grid.placeholder_title' | t }}</p>
+              <div class="pl-pr"><strong>{{ 1999 | money }}</strong></div>
+            </article>
+          {%- endfor -%}
+        </div>
+        <p class="pl-lede pl-grid-empty">{{ 'purelane.grid.choose_collection' | t }}</p>
+      {%- else -%}
+        <div class="pl-shelf">
+          {%- for product in products -%}
+            {%- liquid
+              # Stagger the reveal across the first row only. Running the delay
+              # ladder down a long grid would leave the last cards visibly late.
+              assign delay = forloop.index0 | modulo: 4
+
+              # Above-the-fold rows load eagerly; the rest stay lazy.
+              assign card_loading = 'lazy'
+              if forloop.index0 < 4 and section.settings.eager_first_row
+                assign card_loading = 'eager'
+              endif
+            -%}
+            {%- render 'purelane-product-card',
+              product: product,
+              layout: 'full',
+              heading_tag: section.settings.card_heading_tag,
+              reveal_delay: delay,
+              loading: card_loading,
+              show_rating: section.settings.show_rating,
+              show_price: section.settings.show_price,
+              show_atc: section.settings.show_add_to_cart,
+              section_id: section.id
+            -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </purelane-section>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane product grid",
+  "tag": "section",
+  "class": "purelane-section purelane-grid-section",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "kicker", "label": "Eyebrow", "default": "Bestsellers" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Loved by 30,000 homes" },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading level",
+      "options": [
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" }
+      ],
+      "default": "h2"
+    },
+    { "type": "text", "id": "lede", "label": "Supporting text" },
+    { "type": "checkbox", "id": "show_rule", "label": "Show leaf divider", "default": true },
+    { "type": "header", "content": "Products" },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Products to show",
+      "min": 2,
+      "max": 16,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "select",
+      "id": "card_heading_tag",
+      "label": "Card heading level",
+      "options": [
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" }
+      ],
+      "default": "h3",
+      "info": "Should sit one level below this section's heading."
+    },
+    { "type": "checkbox", "id": "show_rating", "label": "Show rating", "default": true },
+    { "type": "checkbox", "id": "show_price", "label": "Show price", "default": true },
+    { "type": "checkbox", "id": "show_add_to_cart", "label": "Show add to cart", "default": true },
+    { "type": "header", "content": "Performance" },
+    {
+      "type": "checkbox",
+      "id": "eager_first_row",
+      "label": "Load the first row immediately",
+      "default": false,
+      "info": "Turn on only if this section sits above the fold. Eager-loading images that are off screen hurts Largest Contentful Paint."
+    },
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "range",
+      "id": "scene",
+      "label": "Backdrop depth",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "section_spacing",
+      "label": "Vertical spacing",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 34
+    }
+  ],
+  "presets": [{ "name": "Purelane product grid" }]
+}
+{% endschema %}

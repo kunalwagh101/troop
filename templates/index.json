@@ -1,75 +1,145 @@
 {
+  "_comment": "Purelane homepage. Section order and backdrop depths follow the prototype: hero and reviews sit at depth 1, the commerce sections at depth 3. The backdrop is fixed, so its position in this order has no visual effect.",
   "sections": {
-    "image_banner": {
-      "type": "image-banner",
+    "purelane_backdrop": {
+      "type": "purelane-backdrop",
+      "settings": {
+        "show_water": true,
+        "bubble_count": 16
+      }
+    },
+    "purelane_hero": {
+      "type": "purelane-hero",
       "blocks": {
-        "heading": {
-          "type": "heading",
-          "settings": {
-            "heading": "Browse our latest products",
-            "heading_size": "h0"
-          }
+        "promise_leaf": {
+          "type": "promise",
+          "settings": { "icon": "leaf", "text": "Plant powered" }
         },
-        "button": {
-          "type": "buttons",
-          "settings": {
-            "button_label_1": "Shop all",
-            "button_link_1": "shopify://collections/all",
-            "button_style_secondary_1": true,
-            "button_label_2": "",
-            "button_link_2": "",
-            "button_style_secondary_2": false
-          }
+        "promise_shield": {
+          "type": "promise",
+          "settings": { "icon": "shield", "text": "Safe for kids & pets" }
+        },
+        "promise_droplet": {
+          "type": "promise",
+          "settings": { "icon": "droplet", "text": "Zero harsh chemicals" }
+        },
+        "slide_one": {
+          "type": "slide",
+          "settings": { "label": "Single bottle", "saving_style": "percent" }
+        },
+        "slide_two": {
+          "type": "slide",
+          "settings": { "label": "Any 2 products", "saving_style": "amount" }
+        },
+        "slide_three": {
+          "type": "slide",
+          "settings": { "label": "Any 3 products", "saving_style": "amount" }
         }
       },
       "block_order": [
-        "heading",
-        "button"
+        "promise_leaf",
+        "promise_shield",
+        "promise_droplet",
+        "slide_one",
+        "slide_two",
+        "slide_three"
       ],
       "settings": {
-        "image_overlay_opacity": 40,
-        "image_height": "large",
-        "desktop_content_position": "bottom-center",
-        "show_text_box": false,
-        "image_behavior": "none",
-        "desktop_content_alignment": "center",
-        "color_scheme": "scheme-3",
-        "mobile_content_alignment": "center",
-        "stack_images_on_mobile": false,
-        "show_text_below": false
+        "heading": "Clean\nThat",
+        "heading_highlight": "Lasts",
+        "heading_tag": "h1",
+        "lede": "Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it.",
+        "show_rule": true,
+        "cta_primary_label": "Shop now",
+        "cta_secondary_label": "How it works",
+        "autoplay_interval": 3.8,
+        "scene": 1,
+        "section_spacing": 34
       }
     },
-    "featured_collection": {
-      "type": "featured-collection",
+    "purelane_reviews": {
+      "type": "purelane-reviews",
+      "blocks": {
+        "review_1": { "type": "review" },
+        "review_2": { "type": "review" },
+        "review_3": { "type": "review" },
+        "review_4": { "type": "review" },
+        "review_5": { "type": "review" }
+      },
+      "block_order": ["review_1", "review_2", "review_3", "review_4", "review_5"],
       "settings": {
-        "title": "Featured products",
-        "heading_size": "h2",
-        "description": "",
-        "show_description": false,
-        "description_style": "body",
-        "collection": "all",
+        "kicker": "That's what they said",
+        "aggregate_source": "calculated",
+        "aggregate_text": "4.8 from 8,000+ reviews",
+        "secondary_text": "Loved by 12 lakh+ homes",
+        "card_heading_tag": "h3",
+        "scene": 1,
+        "section_spacing": 34
+      }
+    },
+    "purelane_combos": {
+      "type": "purelane-combos",
+      "blocks": {
+        "combo_1": { "type": "combo" },
+        "combo_2": { "type": "combo" },
+        "combo_3": { "type": "combo" },
+        "combo_4": { "type": "combo" }
+      },
+      "block_order": ["combo_1", "combo_2", "combo_3", "combo_4"],
+      "settings": {
+        "kicker": "Pre-built to save you money",
+        "heading": "Best selling combos",
+        "heading_tag": "h2",
+        "lede": "Swipe through the boxes people order most. Each one is already priced below buying the same products on their own.",
+        "show_rule": true,
+        "card_heading_tag": "h3",
+        "fine_print": "Inclusive of all taxes · COD available",
+        "swipe_cue": "Swipe for more",
+        "scene": 3,
+        "section_spacing": 34
+      }
+    },
+    "purelane_bundles": {
+      "type": "purelane-bundles",
+      "blocks": {
+        "tier_1": { "type": "tier" },
+        "tier_2": { "type": "tier" },
+        "tier_3": { "type": "tier" }
+      },
+      "block_order": ["tier_1", "tier_2", "tier_3"],
+      "settings": {
+        "kicker": "Build your bundle",
+        "heading": "One box. Every room.",
+        "heading_tag": "h2",
+        "lede": "Mix and match across kitchen, laundry, home and skin. One flat price, no code needed, free shipping either way.",
+        "scene": 3,
+        "section_spacing": 34
+      }
+    },
+    "purelane_product_grid": {
+      "type": "purelane-product-grid",
+      "settings": {
+        "kicker": "Bestsellers",
+        "heading": "Loved by 30,000 homes",
+        "heading_tag": "h2",
+        "show_rule": true,
         "products_to_show": 8,
-        "columns_desktop": 4,
-        "color_scheme": "scheme-1",
-        "full_width": false,
-        "show_view_all": true,
-        "view_all_style": "solid",
-        "enable_desktop_slider": false,
-        "swipe_on_mobile": false,
-        "image_ratio": "adapt",
-        "image_shape": "default",
-        "show_secondary_image": true,
-        "show_vendor": false,
-        "show_rating": false,
-        "quick_add": "none",
-        "columns_mobile": "2",
-        "padding_top": 44,
-        "padding_bottom": 36
+        "card_heading_tag": "h3",
+        "show_rating": true,
+        "show_price": true,
+        "show_add_to_cart": true,
+        "eager_first_row": false,
+        "scene": 3,
+        "section_spacing": 34
       }
     }
   },
   "order": [
-    "image_banner",
-    "featured_collection"
+    "purelane_backdrop",
+    "purelane_hero",
+    "purelane_reviews",
+    "purelane_combos",
+    "purelane_bundles",
+    "purelane_product_grid"
   ]
 }

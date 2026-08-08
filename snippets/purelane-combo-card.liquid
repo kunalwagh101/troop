@@ -1,0 +1,162 @@
+{% comment %}
+  Purelane / combo card
+  ---------------------------------------------------------------------------
+  One card in the combos rail. Driven by a `purelane_combo` metaobject.
+
+  Why a metaobject rather than section blocks
+  -------------------------------------------
+  A combo is content in its own right, not a property of one section: the same
+  "Kitchen essentials" box wants to appear in this rail, on a bundles landing
+  page, and in a cart upsell. Section blocks cannot be shared between sections,
+  so the same copy would be retyped in each place and would drift.
+
+  Fields on purelane_combo (see docs/METAFIELDS.md for the definitions):
+    title            single_line_text_field
+    flag             single_line_text_field   "Most popular" / "Best value"
+    bundle_product   product_reference        price + compare_at come from here
+    products         list.product_reference   the thumbnails in the tray
+    includes         multi_line_text_field
+    featured         boolean                  applies the promoted treatment
+    cta_label        single_line_text_field
+    cta_url          url
+
+  The saving badge, the product count and the price row are all derived. The
+  prototype had "You save ₹398", "3 products" and "₹499 / ₹897 / Save ₹398"
+  typed by hand in three different places on the same card, which is three
+  chances for them to disagree with each other and with the actual price.
+
+  Accepts:
+    combo        - the metaobject (required).
+    heading_tag  - 'h3' by default.
+    reveal_delay - 0-4.
+    fine_print   - shared fine print line from the section.
+    section_id   - for unique ids.
+{% endcomment %}
+
+{%- liquid
+  assign pl_heading = heading_tag | default: 'h3'
+  assign pl_bundle = combo.bundle_product.value
+  assign pl_products = combo.products.value
+  assign pl_count = pl_products.size
+
+  assign pl_variant = pl_bundle.selected_or_first_available_variant
+  assign pl_price = pl_variant.price
+  assign pl_compare = pl_variant.compare_at_price
+
+  assign pl_on_sale = false
+  if pl_compare and pl_compare > pl_price
+    assign pl_on_sale = true
+    assign pl_saving = pl_compare | minus: pl_price
+    assign pl_saving_money = pl_saving | money
+  endif
+
+  assign pl_featured = combo.featured.value
+
+  assign pl_classes = 'pl-glass pl-combo pl-rv'
+  if pl_featured
+    assign pl_classes = pl_classes | append: ' pl-hero-combo'
+  endif
+  if reveal_delay and reveal_delay > 0
+    assign pl_classes = pl_classes | append: ' pl-rv-d' | append: reveal_delay
+  endif
+
+  assign pl_cta_label = combo.cta_label.value | default: 'Shop bundle'
+  assign pl_cta_url = combo.cta_url.value | default: pl_bundle.url
+  assign pl_form_id = 'pl-combo-' | append: section_id | append: '-' | append: pl_bundle.id
+-%}
+
+<article class="{{ pl_classes }}">
+  <div class="pl-tray">
+    {%- if pl_on_sale -%}
+      <span class="pl-save">{{ 'purelane.combos.you_save' | t: amount: pl_saving_money }}</span>
+    {%- endif -%}
+
+    {%- if combo.flag.value != blank -%}
+      <span class="pl-flag">{{ combo.flag.value }}</span>
+    {%- endif -%}
+
+    {%- if pl_count > 0 -%}
+      <div class="pl-stack">
+        {%- for product in pl_products limit: 3 -%}
+          {%- unless forloop.first -%}
+            <span class="pl-plus" aria-hidden="true">+</span>
+          {%- endunless -%}
+          {%- render 'purelane-product-card',
+            product: product,
+            layout: 'thumb',
+            sizes: '80px'
+          -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+
+  <div class="pl-body">
+    <{{ pl_heading }} class="pl-combo__title">
+      {%- if pl_cta_url != blank -%}
+        <a href="{{ pl_cta_url }}">{{ combo.title.value | default: pl_bundle.title }}</a>
+      {%- else -%}
+        {{- combo.title.value | default: pl_bundle.title -}}
+      {%- endif -%}
+    </{{ pl_heading }}>
+
+    {%- if pl_count > 0 -%}
+      <div class="pl-cnt">{{ 'purelane.combos.product_count' | t: count: pl_count }}</div>
+    {%- endif -%}
+
+    {%- if combo.includes.value != blank -%}
+      <p class="pl-inc">{{ combo.includes.value }}</p>
+    {%- endif -%}
+
+    {%- if pl_bundle != blank -%}
+      <div class="pl-prow">
+        <strong>{{ pl_price | money }}</strong>
+        {%- if pl_on_sale -%}
+          <s>
+            <span class="visually-hidden">{{ 'products.product.regular_price' | t }}</span>
+            {{- pl_compare | money -}}
+          </s>
+          <em>{{ 'purelane.price.save_amount' | t: amount: pl_saving_money }}</em>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if fine_print != blank -%}
+      <div class="pl-fine">{{ fine_print }}</div>
+    {%- endif -%}
+
+    {%- comment -%}
+      Add straight to cart when the combo maps to a real purchasable product.
+      The prototype's "Shop bundle" was an anchor to #bundles, which is a link
+      to another part of the same page rather than a way to buy the thing.
+    {%- endcomment -%}
+    {%- if pl_bundle.available and combo.cta_url.value == blank -%}
+      {%- form 'product',
+        pl_bundle,
+        id: pl_form_id,
+        class: 'pl-combo__form',
+        novalidate: 'novalidate'
+      -%}
+        <input type="hidden" name="id" value="{{ pl_variant.id }}">
+        <button
+          type="submit"
+          name="add"
+          class="pl-btn {% if pl_featured %}pl-btn-primary{% else %}pl-btn-ghost{% endif %}"
+        >
+          {{ pl_cta_label }}
+          <span class="visually-hidden">&mdash; {{ combo.title.value | default: pl_bundle.title }}</span>
+          {%- render 'purelane-icon', icon: 'arrow' -%}
+        </button>
+      {%- endform -%}
+    {%- elsif pl_cta_url != blank -%}
+      <a
+        class="pl-btn {% if pl_featured %}pl-btn-primary{% else %}pl-btn-ghost{% endif %}"
+        href="{{ pl_cta_url }}"
+      >
+        {{ pl_cta_label }}
+        <span class="visually-hidden">&mdash; {{ combo.title.value | default: pl_bundle.title }}</span>
+        {%- render 'purelane-icon', icon: 'arrow' -%}
+      </a>
+    {%- endif -%}
+  </div>
+</article>
