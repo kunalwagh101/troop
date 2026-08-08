@@ -48,6 +48,15 @@
   if reveal_delay and reveal_delay > 0
     assign pl_reveal = 'pl-rv pl-rv-d' | append: reveal_delay
   endif
+
+  # Resolved here rather than inline in the render tag. A filter expression in
+  # a render argument is not reliably parsed - it can swallow the arguments
+  # that follow it - so every argument passed below is a plain value.
+  assign pl_thumb_sizes = sizes | default: '80px'
+  assign pl_card_sizes = sizes
+  if pl_card_sizes == blank
+    assign pl_card_sizes = '(min-width: 900px) 260px, (min-width: 640px) 40vw, 45vw'
+  endif
 -%}
 
 {%- if pl_layout == 'thumb' -%}
@@ -61,7 +70,7 @@
     <span class="pl-pimg">
       {%- render 'purelane-product-media',
         product: product,
-        sizes: sizes | default: '80px',
+        sizes: pl_thumb_sizes,
         widths: '80,120,160,240,320',
         loading: loading,
         aspect: '0.64'
@@ -79,7 +88,7 @@
       <span class="pl-pimg">
         {%- render 'purelane-product-media',
           product: product,
-          sizes: sizes | default: '(min-width: 900px) 260px, (min-width: 640px) 40vw, 45vw',
+          sizes: pl_card_sizes,
           loading: loading,
           fetchpriority: fetchpriority,
           aspect: '0.64'

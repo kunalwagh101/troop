@@ -153,6 +153,10 @@
                 assign count = 1
               endif
               assign position_classes = 'pl-a,pl-b,pl-c' | split: ','
+
+              # Captured here rather than read as forloop.parentloop inside the
+              # nested loop below, which is not reliably available.
+              assign is_first_slide = forloop.first
             -%}
             <div
               class="pl-hslide pl-hs{{ count }}{% if forloop.first %} pl-on{% endif %}"
@@ -172,7 +176,7 @@
                     # candidate. Everything else stays lazy.
                     assign media_loading = 'lazy'
                     assign media_priority = ''
-                    if forloop.first and forloop.parentloop.first
+                    if forloop.first and is_first_slide
                       assign media_loading = 'eager'
                       assign media_priority = 'high'
                     endif

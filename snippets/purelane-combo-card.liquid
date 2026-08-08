@@ -113,7 +113,7 @@
         <strong>{{ pl_price | money }}</strong>
         {%- if pl_on_sale -%}
           <s>
-            <span class="visually-hidden">{{ 'products.product.regular_price' | t }}</span>
+            <span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
             {{- pl_compare | money -}}
           </s>
           <em>{{ 'purelane.price.save_amount' | t: amount: pl_saving_money }}</em>
