@@ -15,6 +15,9 @@
     widths           - comma-separated candidate widths. Default covers card use.
     loading          - 'lazy' (default) or 'eager'.
     fetchpriority    - 'high' for the LCP image, otherwise omit.
+    preload          - true for the LCP image. Shopify emits the matching
+                       <link rel="preload"> itself, so the URL and its srcset
+                       are described once rather than duplicated in the head.
     class            - extra classes on the <img>.
     placeholder      - placeholder_svg_tag name for products with no image.
     aspect           - optional CSS aspect-ratio for the frame, e.g. '0.64'.
@@ -47,7 +50,8 @@
       widths: pl_widths,
       sizes: sizes,
       alt: pl_alt,
-      class: pl_class
+      class: pl_class,
+      preload: preload
   }}
 {%- else -%}
   {%- comment -%}

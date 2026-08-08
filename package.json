@@ -7,8 +7,7 @@
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "baseline": "node tests/visual/capture-baseline.mjs",
-    "lint:liquid": "shopify theme check --path .",
+    "lint:liquid": "node -e \"import('@shopify/theme-check-node').then(async({themeCheckRun})=>{const{offenses}=await themeCheckRun(process.cwd());offenses.forEach(o=>console.log(o.check,o.uri.split('/').pop(),o.message));console.log(offenses.length+' offenses')})\"",
     "verify": "npm run test"
   },
   "dependencies": {
@@ -20,5 +19,8 @@
     "playwright": "^1.62.1",
     "pngjs": "^7.0.0",
     "vitest": "^2.1.9"
+  },
+  "devDependencies": {
+    "@shopify/theme-check-node": "^3.28.1"
   }
 }

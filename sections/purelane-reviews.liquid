@@ -31,7 +31,6 @@
 {%- liquid
   assign review_blocks = section.blocks | where: 'type', 'review'
 
-  assign reviews = ''
   assign total = 0
   assign rated = 0
   for block in review_blocks

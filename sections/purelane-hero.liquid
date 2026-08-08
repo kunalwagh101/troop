@@ -23,8 +23,9 @@
   of a hardcoded slide index.
 
   LCP note: the first slide's first image is the largest thing above the fold,
-  so it renders eager with fetchpriority=high and is preloaded in the head.
-  Everything else is lazy.
+  so it renders eager, with fetchpriority=high and preload:true. Shopify emits
+  the <link rel="preload"> from the image_tag filter itself, which keeps the
+  URL and its srcset described in one place. Everything else is lazy.
 {% endcomment %}
 
 {{ 'purelane-tokens.css' | asset_url | stylesheet_tag }}
@@ -36,24 +37,7 @@
 {%- liquid
   assign slides = section.blocks | where: 'type', 'slide'
   assign promises = section.blocks | where: 'type', 'promise'
-  assign first_slide = slides.first
-  assign lcp_image = first_slide.settings.product.featured_media
 -%}
-
-{%- if lcp_image -%}
-  <link
-    rel="preload"
-    as="image"
-    href="{{ lcp_image | image_url: width: 560 }}"
-    imagesrcset="
-      {{ lcp_image | image_url: width: 360 }} 360w,
-      {{ lcp_image | image_url: width: 560 }} 560w,
-      {{ lcp_image | image_url: width: 840 }} 840w
-    "
-    imagesizes="(min-width: 901px) min(50vw, 560px), min(88vw, 420px)"
-    fetchpriority="high"
-  >
-{%- endif -%}
 
 <section
   class="pl-scope pl-hero"
@@ -176,9 +160,11 @@
                     # candidate. Everything else stays lazy.
                     assign media_loading = 'lazy'
                     assign media_priority = ''
+                    assign media_preload = false
                     if forloop.first and is_first_slide
                       assign media_loading = 'eager'
                       assign media_priority = 'high'
+                      assign media_preload = true
                     endif
                   -%}
                   <span class="pl-hp {{ position }} pl-d{{ delay_index }}">
@@ -188,7 +174,8 @@
                       sizes: '(min-width: 901px) min(50vw, 560px), min(88vw, 420px)',
                       widths: '240,360,480,560,720,840',
                       loading: media_loading,
-                      fetchpriority: media_priority
+                      fetchpriority: media_priority,
+                      preload: media_preload
                     -%}
                   </span>
                 {%- endfor -%}

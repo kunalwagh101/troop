@@ -152,7 +152,23 @@ export function createEngine({ moneyOptions } = {}) {
     if (args.fetchpriority) attrs.push(`fetchpriority="${args.fetchpriority}"`);
     if (args.width) attrs.push(`width="${args.width}"`);
     if (args.height) attrs.push(`height="${args.height}"`);
-    return `<img ${attrs.join(' ')}>`;
+
+    const img = `<img ${attrs.join(' ')}>`;
+
+    // Shopify's `preload: true` emits a matching <link rel="preload"> into the
+    // document head. There is no head to inject into here, so it is rendered
+    // inline - enough to assert that the hint is produced for exactly one
+    // image, which is what matters.
+    if (args.preload === true || args.preload === 'true') {
+      const base = url.split('?')[0];
+      const srcset = widths.length
+        ? ` imagesrcset="${widths.map((w) => `${base}?width=${w} ${w}w`).join(', ')}"`
+        : '';
+      const sizes = args.sizes ? ` imagesizes="${escapeAttr(args.sizes)}"` : '';
+      return `<link rel="preload" as="image" href="${url}"${srcset}${sizes} fetchpriority="high">${img}`;
+    }
+
+    return img;
   });
 
   engine.registerFilter('placeholder_svg_tag', (name, className = '') =>
