@@ -1,0 +1,91 @@
+/*
+ * Purelane - scene backdrop (fixed water stage)
+ *
+ * Ported from purelane-homepage.html by tools/port-prototype-css.mjs.
+ * Do not hand-edit: re-run the tool instead. Geometry, type and colour are
+ * carried over verbatim so the rendered output matches the prototype.
+ */
+
+@keyframes pl-drift-a{0%{transform:translate3d(-3%,0,0) scale(1.06)}
+  50%{transform:translate3d(3%,-1.6%,0) scale(1.13)}
+  100%{transform:translate3d(-3%,0,0) scale(1.06)}}
+
+@keyframes pl-drift-b{0%{transform:translate3d(4%,1%,0) scale(1.1)}
+  50%{transform:translate3d(-4%,-1%,0) scale(1.04)}
+  100%{transform:translate3d(4%,1%,0) scale(1.1)}}
+
+@keyframes pl-shaft-sway{0%{transform:translate3d(-2%,0,0) skewX(0deg);opacity:.34}
+  50%{transform:translate3d(2%,0,0) skewX(2.4deg);opacity:.6}
+  100%{transform:translate3d(-2%,0,0) skewX(0deg);opacity:.34}}
+
+@keyframes pl-surface{0%{transform:translateY(0) scaleY(1);opacity:.55}
+  50%{transform:translateY(-1.4%) scaleY(1.14);opacity:.82}
+  100%{transform:translateY(0) scaleY(1);opacity:.55}}
+
+@keyframes pl-rise{0%{transform:translate3d(0,0,0);opacity:0}
+  12%{opacity:.7}
+  88%{opacity:.5}
+  100%{transform:translate3d(var(--drift),-116vh,0);opacity:0}}
+
+.pl-scenes{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--pl-brand)}
+.pl-scene{position:absolute;inset:0;opacity:0;transition:opacity 1.5s ease}
+.pl-scene.pl-on{opacity:1}
+.pl-s1{background:linear-gradient(178deg,#1ea38d 0%,#0b8578 22%,#017069 48%,#4b3a8f 74%,#01524e 100%)}
+.pl-s2{background:linear-gradient(178deg,#12907f 0%,#04756e 26%,#4b3a8f 58%,#01514d 100%)}
+.pl-s3{background:linear-gradient(178deg,#067c71 0%,#00625d 30%,#014e4a 64%,#023c39 100%)}
+.pl-s4{background:linear-gradient(178deg,#036359 0%,#014b46 32%,#013431 66%,#012422 100%)}
+.pl-water{position:absolute;inset:-14% -10%;pointer-events:none;transition:opacity 1.2s ease}
+.pl-wl{position:absolute;inset:0;will-change:transform;translate:var(--pl-px,0) var(--pl-py,0)}
+.pl-wl .pl-sv{width:100%;height:100%}
+.pl-wl-a{mix-blend-mode:screen;opacity:.8;animation:pl-drift-a 34s linear infinite}
+.pl-wl-b{mix-blend-mode:screen;opacity:.54;animation:pl-drift-b 23s linear infinite}
+.pl-wl-c{mix-blend-mode:screen;opacity:.5;animation:pl-shaft-sway 19s ease-in-out infinite}
+.pl-wl-s{mix-blend-mode:screen;opacity:.7;animation:pl-surface 11s ease-in-out infinite;transform-origin:50% 0}
+.pl-scenes[data-d="1"] .pl-water{opacity:1}
+.pl-scenes[data-d="2"] .pl-water{opacity:.8}
+.pl-scenes[data-d="3"] .pl-water{opacity:.58}
+.pl-scenes[data-d="4"] .pl-water{opacity:.34}
+.pl-scenes[data-d="1"] .pl-wl-s{opacity:.7}
+.pl-scenes[data-d="2"] .pl-wl-s{opacity:0}
+.pl-scenes[data-d="3"] .pl-wl-s{opacity:0}
+.pl-scenes[data-d="4"] .pl-wl-s{opacity:0}
+.pl-bub{position:absolute;inset:0;overflow:hidden}
+.pl-bub span{position:absolute;bottom:-6%;left:var(--pl-x);width:var(--pl-s);height:var(--pl-s);border-radius:50%;
+  border:1px solid rgba(230,255,242,.5);background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.42),rgba(255,255,255,0) 62%);
+  animation:pl-rise var(--pl-dur) linear infinite;animation-delay:var(--pl-dly);opacity:0}
+.pl-vig{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(126% 86% at 50% 28%,transparent 38%,rgba(1,50,46,.20) 78%,rgba(1,34,32,.44) 100%),
+             linear-gradient(180deg,rgba(1,38,36,.30) 0%,transparent 18%,transparent 66%,rgba(1,32,30,.40) 100%)}
+@media(max-width:760px){
+  .pl-wl-b{display:none}
+  .pl-bub{display:none}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .pl-wl-a{animation:none}
+  .pl-wl-b{animation:none}
+  .pl-wl-c{animation:none}
+  .pl-wl-s{animation:none}
+  .pl-bub span{animation:none}
+}
+
+.pl-scenes{background:#eee7fb}
+.pl-s1{background:linear-gradient(178deg,#fbfffb 0%,#eafaec 24%,#d6f1dc 54%,#bfe8ca 100%)}
+.pl-s2{background:linear-gradient(178deg,#f6fdf7 0%,#e3f7e7 26%,#cbedd4 58%,#b2e2c2 100%)}
+.pl-s3{background:linear-gradient(178deg,#f0fbf2 0%,#d9f2df 28%,#bde6c8 60%,#a2d9b6 100%)}
+.pl-s4{background:linear-gradient(178deg,#e9f8ec 0%,#cdedd6 30%,#addcbe 62%,#8ecdaa 100%)}
+.pl-wl-a{mix-blend-mode:soft-light;opacity:1}
+.pl-wl-a .pl-sv{filter:contrast(1.25)}
+.pl-wl-b{mix-blend-mode:overlay;opacity:.66}
+.pl-wl-c{mix-blend-mode:overlay;opacity:.6}
+.pl-wl-s{mix-blend-mode:overlay;opacity:.72}
+.pl-scenes[data-d="1"] .pl-water{opacity:1}
+.pl-scenes[data-d="2"] .pl-water{opacity:.9}
+.pl-scenes[data-d="3"] .pl-water{opacity:.76}
+.pl-scenes[data-d="4"] .pl-water{opacity:.58}
+.pl-bub span{border:1px solid rgba(75,58,143,.26);
+  background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.9),rgba(255,255,255,0) 64%)}
+.pl-grain{opacity:.09;mix-blend-mode:multiply}
+.pl-vig{background:
+  radial-gradient(126% 88% at 50% 26%,transparent 42%,rgba(75,58,143,.07) 80%,rgba(0,80,74,.16) 100%),
+  linear-gradient(180deg,rgba(255,255,255,.40) 0%,transparent 20%,transparent 70%,rgba(0,84,78,.10) 100%)}

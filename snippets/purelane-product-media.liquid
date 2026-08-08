@@ -1,0 +1,68 @@
+{% comment %}
+  Purelane / product media
+  ---------------------------------------------------------------------------
+  Renders a product image as real Shopify media.
+
+  The prototype had no <img> tags at all - every product visual was either a
+  base64 SVG data URI in a CSS custom property or an inline <svg>. Those were
+  placeholder slots standing in for photography, so in production they become
+  actual product media with a responsive srcset.
+
+  Accepts:
+    media            - a media/image object. Falls back to product.featured_media.
+    product          - product object, used for the alt fallback and placeholder.
+    sizes            - the `sizes` attribute. Required for a useful srcset.
+    widths           - comma-separated candidate widths. Default covers card use.
+    loading          - 'lazy' (default) or 'eager'.
+    fetchpriority    - 'high' for the LCP image, otherwise omit.
+    class            - extra classes on the <img>.
+    placeholder      - placeholder_svg_tag name for products with no image.
+    aspect           - optional CSS aspect-ratio for the frame, e.g. '0.64'.
+
+  Products with no image are a real case here - the brief asks for one in the
+  seed data - so the placeholder path is a first-class branch, not an
+  afterthought. It keeps the same box so the grid never reflows.
+{% endcomment %}
+
+{%- liquid
+  assign pl_media = media | default: product.featured_media
+  assign pl_widths = widths | default: '165,220,330,440,550,660,880,1100'
+  assign pl_loading = loading | default: 'lazy'
+  assign pl_placeholder = placeholder | default: 'product-1'
+  assign pl_class = class | default: ''
+
+  assign pl_alt = pl_media.alt
+  if pl_alt == blank
+    assign pl_alt = product.title
+  endif
+-%}
+
+{%- if pl_media -%}
+  {{
+    pl_media
+    | image_url: width: 1100
+    | image_tag:
+      loading: pl_loading,
+      fetchpriority: fetchpriority,
+      widths: pl_widths,
+      sizes: sizes,
+      alt: pl_alt,
+      class: pl_class
+  }}
+{%- else -%}
+  {%- comment -%}
+    No image on this product. Render Shopify's placeholder inside a box with the
+    same aspect ratio the real art uses, so a merchant adding an image later
+    does not shift the layout.
+  {%- endcomment -%}
+  <div
+    class="pl-media-placeholder {{ pl_class }}"
+    {% if aspect %}
+      style="aspect-ratio:{{ aspect }}"
+    {% endif %}
+    role="img"
+    aria-label="{{ pl_alt | escape }}"
+  >
+    {{ pl_placeholder | placeholder_svg_tag: 'pl-media-placeholder__svg' }}
+  </div>
+{%- endif -%}

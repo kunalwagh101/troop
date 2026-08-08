@@ -1,0 +1,37 @@
+/*
+ * Purelane - reviews rail section
+ *
+ * Ported from purelane-homepage.html by tools/port-prototype-css.mjs.
+ * Do not hand-edit: re-run the tool instead. Geometry, type and colour are
+ * carried over verbatim so the rendered output matches the prototype.
+ */
+
+.pl-revband{padding:var(--pl-sec-y) 0}
+.pl-revhead{display:flex;align-items:center;justify-content:center;gap:10px 18px;flex-wrap:wrap;margin-bottom:14px}
+.pl-revhead .pl-agg{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--pl-paper-2)}
+.pl-revhead .pl-agg b{font-family:'Outfit',sans-serif;font-size:16px;color:var(--pl-accent);letter-spacing:0}
+.pl-revhead .pl-st{color:var(--pl-accent);font-size:12px;letter-spacing:.16em}
+.pl-revrail{overflow:hidden;position:relative;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.pl-revtrack{display:flex;gap:12px;width:max-content;animation:pl-marq 52s linear infinite}
+.pl-revrail:hover .pl-revtrack{animation-play-state:paused}
+.pl-revrail:focus-within .pl-revtrack{animation-play-state:paused}
+.pl-rcard{flex:0 0 auto;width:284px;padding:15px 17px;border-radius:18px}
+.pl-rcard .pl-st{color:var(--pl-accent);font-size:10.5px;letter-spacing:.2em;margin-bottom:9px}
+.pl-rcard__title{font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--pl-surface);margin-bottom:7px}
+.pl-rcard p{font-size:12.6px;color:var(--pl-paper-2);line-height:1.52;margin-bottom:11px}
+.pl-rcard .pl-who{display:flex;align-items:center;gap:7px;font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--pl-paper-3)}
+.pl-rcard .pl-who b{color:var(--pl-surface);font-weight:700}
+.pl-rcard .pl-who svg{width:12px;height:12px;color:var(--pl-accent);flex:0 0 auto}
+@media(max-width:760px){
+  .pl-rcard{width:250px;padding:13px 14px}
+  .pl-revtrack{animation-duration:40s}
+}
+
+.pl-rcard .pl-who svg{color:#4f7d10}
+.pl-revhead .pl-st{color:#7a9c1e}
+.pl-rcard .pl-st{color:#7a9c1e}
+.pl-rcard .pl-who b{color:#01423b}
+@keyframes pl-marq{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+

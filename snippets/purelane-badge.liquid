@@ -1,0 +1,53 @@
+{% comment %}
+  Purelane / badge (the corner "pill")
+  ---------------------------------------------------------------------------
+  The prototype hardcoded "Best seller", "Top rated" and "New" into the markup.
+  A marketing team needs to change those without a developer, so the text comes
+  from a product metafield, with sensible automatic fallbacks.
+
+  Resolution order:
+    1. `text` passed in by the caller (used by combos/bundles for their flags).
+    2. product.metafields.purelane.badge - the merchant's own label.
+    3. Automatic: "Sold out" when unavailable, "New" inside the configured
+       new-product window.
+    4. Nothing. An empty badge renders no element at all rather than an empty
+       pill, which is what the prototype would have done.
+
+  Sold out deliberately wins over a merchant label: a "Best seller" pill on an
+  unavailable product is worse than no pill.
+
+  Accepts:
+    product   - product object.
+    text      - explicit override.
+    new_days  - how many days counts as new. Default 30.
+    class     - extra classes.
+{% endcomment %}
+
+{%- liquid
+  assign pl_badge = text
+  assign pl_modifier = ''
+
+  if pl_badge == blank and product.available == false
+    assign pl_badge = 'products.product.sold_out' | t
+    assign pl_modifier = 'pl-pill--sold-out'
+  endif
+
+  if pl_badge == blank
+    assign pl_badge = product.metafields.purelane.badge.value
+  endif
+
+  if pl_badge == blank and product.created_at != blank
+    assign pl_new_days = new_days | default: 30
+    assign pl_window = pl_new_days | times: 86400
+    assign pl_now_ts = 'now' | date: '%s' | plus: 0
+    assign pl_created_ts = product.created_at | date: '%s' | plus: 0
+    assign pl_age = pl_now_ts | minus: pl_created_ts
+    if pl_age < pl_window
+      assign pl_badge = 'purelane.badges.new' | t
+    endif
+  endif
+-%}
+
+{%- if pl_badge != blank -%}
+  <span class="pl-pill {{ pl_modifier }} {{ class }}">{{ pl_badge }}</span>
+{%- endif -%}

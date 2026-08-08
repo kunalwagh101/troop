@@ -1,0 +1,108 @@
+/*
+ * Purelane - shared primitives (glass, buttons, type scale, reveal)
+ *
+ * Ported from purelane-homepage.html by tools/port-prototype-css.mjs.
+ * Do not hand-edit: re-run the tool instead. Geometry, type and colour are
+ * carried over verbatim so the rendered output matches the prototype.
+ */
+
+.pl-d1{font-family:'Outfit',system-ui,sans-serif;text-transform:uppercase;letter-spacing:-.018em;font-weight:800;line-height:.87;color:var(--pl-surface)}
+.pl-d2{font-family:'Outfit',system-ui,sans-serif;text-transform:uppercase;letter-spacing:-.018em;font-weight:800;line-height:.87;color:var(--pl-surface)}
+.pl-d3{font-family:'Outfit',system-ui,sans-serif;text-transform:uppercase;letter-spacing:-.018em;font-weight:800;line-height:.87;color:var(--pl-surface)}
+.pl-d4{font-family:'Outfit',system-ui,sans-serif;text-transform:uppercase;letter-spacing:-.018em;font-weight:800;line-height:.87;color:var(--pl-surface)}
+.pl-d1{font-size:clamp(48px,8.6vw,112px)}
+.pl-d2{font-size:clamp(30px,4.6vw,54px);line-height:.94}
+.pl-d3{font-size:clamp(21px,2.5vw,30px);line-height:1.04;font-weight:700;letter-spacing:-.01em}
+.pl-d4{font-size:clamp(16px,1.6vw,19px);line-height:1.14;font-weight:700;letter-spacing:.005em}
+.pl-lime{color:var(--pl-accent)}
+.pl-lede{font-size:clamp(15px,1.35vw,17.5px);color:var(--pl-paper-2);max-width:44ch}
+.pl-body-s{font-size:14.5px;color:var(--pl-paper-2);line-height:1.66}
+.pl-kicker{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--pl-paper-3)}
+.pl-wrap{max-width:var(--pl-maxw);margin:0 auto;padding:0 18px}
+.pl-glass{background:var(--pl-g-bg);
+  backdrop-filter:blur(24px) saturate(150%);
+  -webkit-backdrop-filter:blur(24px) saturate(150%);
+  border:1px solid var(--pl-g-line);
+  border-radius:var(--pl-r);
+  box-shadow:var(--pl-g-shadow),var(--pl-g-inset);
+  position:relative;
+  overflow:hidden;}
+.pl-glass::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg,rgba(255,255,255,.16),transparent 30%,transparent 72%,rgba(240,160,60,.07))}
+.pl-glass-2{background:linear-gradient(158deg,rgba(236,230,247,.10),rgba(0,48,46,.22));
+  backdrop-filter:blur(18px) saturate(135%);
+  -webkit-backdrop-filter:blur(18px) saturate(135%);
+  border:1px solid rgba(236,230,247,.16);
+  border-radius:var(--pl-r);
+  box-shadow:0 18px 48px rgba(18,12,34,.36),inset 0 1px 0 rgba(255,255,255,.16);
+  position:relative;overflow:hidden;}
+.pl-btn{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 22px;border-radius:999px;
+  font-size:12.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;transition:.35s var(--pl-ease);white-space:nowrap}
+.pl-btn svg{width:15px;height:15px;flex:0 0 auto}
+.pl-btn-primary{background:linear-gradient(135deg,var(--pl-accent-2),#5d8d1c);color:#08211a;box-shadow:0 12px 30px rgba(201,118,29,.34),inset 0 1px 0 rgba(255,255,255,.34)}
+.pl-btn-primary:hover{transform:translateY(-2px);box-shadow:0 18px 40px rgba(201,118,29,.44),inset 0 1px 0 rgba(255,255,255,.4)}
+.pl-btn-ghost{background:rgba(236,230,247,.10);border:1px solid rgba(236,230,247,.30);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--pl-surface)}
+.pl-btn-ghost:hover{background:rgba(236,230,247,.18);transform:translateY(-2px)}
+.pl-btn-sm{height:38px;padding:0 18px;font-size:11px;letter-spacing:.14em}
+.pl-rv{opacity:0;transform:translateY(30px);filter:blur(7px);transition:opacity .95s var(--pl-ease),transform .95s var(--pl-ease),filter .95s var(--pl-ease)}
+.pl-rv.pl-in{opacity:1;transform:none;filter:none}
+.pl-rv-d1{transition-delay:.09s}
+.pl-rv-d2{transition-delay:.18s}
+.pl-rv-d3{transition-delay:.27s}
+.pl-rv-d4{transition-delay:.36s}
+.pl-rv-d5{transition-delay:.45s}
+.pl-rule{display:flex;align-items:center;gap:13px;margin:0 0 20px;max-width:270px}
+.pl-rule i{height:1px;flex:1;background:linear-gradient(90deg,rgba(236,230,247,.44),transparent)}
+.pl-rule svg{width:16px;height:16px;color:var(--pl-accent);flex:0 0 auto}
+.pl-sec{position:relative;padding:var(--pl-sec-y) 0}
+.pl-sec-pad{padding:clamp(26px,3.4vw,40px)}
+.pl-panel-head{text-align:center;margin-bottom:26px}
+.pl-panel-head .pl-d2{margin-bottom:12px}
+.pl-panel-head .pl-rule{margin:0 auto;justify-content:center;max-width:240px}
+.pl-panel-head .pl-rule i:first-child{background:linear-gradient(90deg,transparent,rgba(236,230,247,.44))}
+@media(max-width:760px){
+  .pl-glass{backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%)}
+  .pl-glass-2{backdrop-filter:blur(12px) saturate(130%);-webkit-backdrop-filter:blur(12px) saturate(130%)}
+  .pl-sec-pad{padding:22px 18px}
+  .pl-d1{font-size:clamp(44px,13.5vw,64px)}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .pl-rv{opacity:1;transform:none;filter:none}
+}
+
+.pl-glass::after{background:linear-gradient(115deg,rgba(255,255,255,.55),transparent 32%,transparent 74%,rgba(201,118,29,.06))}
+.pl-glass-2{background:linear-gradient(158deg,rgba(255,255,255,.66),rgba(236,230,247,.44));
+  border:1px solid rgba(75,58,143,.13);
+  box-shadow:0 16px 38px rgba(58,44,112,.10),inset 0 1px 0 rgba(255,255,255,.86)}
+.pl-rule i{background:linear-gradient(90deg,rgba(75,58,143,.34),transparent)}
+.pl-panel-head .pl-rule i:first-child{background:linear-gradient(90deg,transparent,rgba(75,58,143,.34))}
+.pl-btn-primary{background:linear-gradient(135deg,#00706a,#004b46);color:#f4fdf6;
+  box-shadow:0 12px 26px rgba(0,80,74,.26),inset 0 1px 0 rgba(255,255,255,.22)}
+.pl-btn-primary:hover{box-shadow:0 18px 36px rgba(0,80,74,.32),inset 0 1px 0 rgba(255,255,255,.28)}
+.pl-btn-ghost{background:rgba(255,255,255,.66);border:1px solid rgba(75,58,143,.22);color:#01423b}
+.pl-btn-ghost:hover{background:rgba(255,255,255,.9)}
+
+/* ---------------------------------------------------------------------------
+ * Product media compatibility.
+ *
+ * In the prototype .pimg was an empty <span> with a base64 SVG as its
+ * background-image. Here it wraps a real <img>. These rules make an <img>
+ * behave the way that background did - contained, bottom-aligned, centred -
+ * so every ported height and drop-shadow rule still lands correctly.
+ * ------------------------------------------------------------------------- */
+.pl-pimg{display:block;flex:0 0 auto;position:relative}
+.pl-pimg > img,
+.pl-pimg > svg,
+.pl-pimg .pl-media-placeholder{
+  display:block;
+  height:100%;
+  width:auto;
+  max-width:100%;
+  margin-inline:auto;
+  object-fit:contain;
+  object-position:center bottom;
+}
+/* No-image products keep the same box so the grid never reflows. */
+.pl-media-placeholder{display:grid;place-items:center;width:100%;height:100%;opacity:.42}
+.pl-media-placeholder__svg{width:100%;height:100%;object-fit:contain}

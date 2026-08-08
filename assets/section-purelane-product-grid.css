@@ -1,0 +1,37 @@
+/*
+ * Purelane - product grid section
+ *
+ * Ported from purelane-homepage.html by tools/port-prototype-css.mjs.
+ * Do not hand-edit: re-run the tool instead. Geometry, type and colour are
+ * carried over verbatim so the rendered output matches the prototype.
+ */
+
+.pl-shelf{display:grid;gap:14px;grid-template-columns:repeat(2,1fr)}
+@media(min-width:860px){
+  .pl-shelf{grid-template-columns:repeat(4,1fr)}
+}
+
+.pl-card{padding:16px;display:flex;flex-direction:column;transition:.4s var(--pl-ease)}
+.pl-card:hover{transform:translateY(-5px)}
+.pl-card .pl-shot{height:150px;border-radius:14px;margin-bottom:14px;display:grid;place-items:center;position:relative;overflow:hidden;
+  background:linear-gradient(160deg,rgba(236,230,247,.12),rgba(75,58,143,.2));border:1px solid rgba(236,230,247,.14)}
+.pl-card .pl-shot .pl-pimg{height:122px;width:auto}
+.pl-card .pl-pill{position:absolute;top:9px;left:9px;font-size:8.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;
+  padding:4px 9px;border-radius:999px;background:rgba(23,16,43,.6);border:1px solid rgba(240,160,60,.32);color:var(--pl-accent)}
+.pl-card .pl-card__title{font-family:'Outfit',sans-serif;font-size:13.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--pl-surface);line-height:1.2;margin-bottom:7px}
+.pl-card .pl-rate{font-size:11.5px;color:var(--pl-paper-2);margin-bottom:10px;display:flex;align-items:center;gap:5px}
+.pl-card .pl-rate b{color:var(--pl-accent);font-weight:700}
+.pl-card .pl-pr{margin-top:auto;display:flex;align-items:baseline;gap:8px;margin-bottom:12px}
+.pl-card .pl-pr strong{font-family:'Outfit',sans-serif;font-size:18px;color:var(--pl-surface);font-weight:700}
+.pl-card .pl-pr s{font-size:12px;color:var(--pl-paper-3)}
+.pl-card .pl-pr em{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--pl-accent)}
+.pl-card .pl-btn{width:100%;justify-content:center}
+@media(max-width:760px){
+  .pl-card .pl-shot{height:126px}
+  .pl-card .pl-shot .pl-pimg{height:108px}
+}
+
+.pl-card .pl-shot .pl-pimg{filter:drop-shadow(0 8px 13px rgba(0,74,66,.13))}
+.pl-card .pl-pill{background:rgba(255,255,255,.86);border:1px solid rgba(201,118,29,.34);color:#4f7d10}
+.pl-card .pl-shot{background:linear-gradient(160deg,rgba(255,255,255,.60),rgba(236,230,247,.42));
+  border:1px solid rgba(75,58,143,.10)}

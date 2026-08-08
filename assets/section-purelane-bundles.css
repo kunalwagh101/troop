@@ -1,0 +1,47 @@
+/*
+ * Purelane - bundles section
+ *
+ * Ported from purelane-homepage.html by tools/port-prototype-css.mjs.
+ * Do not hand-edit: re-run the tool instead. Geometry, type and colour are
+ * carried over verbatim so the rendered output matches the prototype.
+ */
+
+.pl-tiers{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:760px){
+  .pl-tiers{grid-template-columns:repeat(3,1fr)}
+}
+
+.pl-tier{padding:24px 22px;transition:.4s var(--pl-ease)}
+.pl-tier:hover{transform:translateY(-5px)}
+.pl-tier.pl-best{border-color:rgba(240,160,60,.44);box-shadow:0 26px 74px rgba(18,12,34,.44),0 0 0 1px rgba(240,160,60,.2),var(--pl-g-inset)}
+.pl-tier .pl-tag{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;padding:5px 11px;border-radius:999px;margin-bottom:14px;
+  background:rgba(240,160,60,.18);border:1px solid rgba(240,160,60,.34);color:var(--pl-accent)}
+.pl-tier .pl-qty{font-family:'Outfit',sans-serif;font-weight:800;font-size:52px;line-height:.9;color:var(--pl-surface);letter-spacing:-.03em}
+.pl-tier .pl-qty small{font-size:14px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--pl-paper-3);display:block;margin-top:6px}
+.pl-tier .pl-price{font-family:'Outfit',sans-serif;font-weight:700;font-size:27px;color:var(--pl-accent);margin:16px 0 4px}
+.pl-tier .pl-price s{font-size:14px;color:var(--pl-paper-3);font-weight:500;margin-left:8px}
+.pl-tier ul{list-style:none;margin:16px 0 20px;display:grid;gap:8px}
+.pl-tier li{display:flex;gap:9px;font-size:13px;color:var(--pl-paper-2)}
+.pl-tier li svg{width:14px;height:14px;color:var(--pl-accent);flex:0 0 auto;margin-top:4px}
+.pl-tier .pl-btn{width:100%;justify-content:center}
+.pl-tierpix{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:78px;margin:-4px 0 16px;
+  padding:8px 6px;border-radius:14px;background:linear-gradient(162deg,rgba(236,230,247,.10),rgba(75,58,143,.12));
+  border:1px solid rgba(236,230,247,.12)}
+.pl-tierpix .pl-pimg{height:62px;filter:drop-shadow(0 8px 12px rgba(1,24,22,.5))}
+.pl-tierpix.pl-five .pl-pimg{height:54px}
+@media(max-width:760px){
+  .pl-tierpix{height:70px}
+  .pl-tierpix .pl-pimg{height:54px}
+  .pl-tierpix.pl-five .pl-pimg{height:46px}
+  .pl-tier .pl-qty{font-size:44px}
+}
+
+.pl-tierpix .pl-pimg{filter:drop-shadow(0 5px 8px rgba(0,74,66,.13))}
+.pl-tier .pl-tag{background:rgba(201,118,29,.14);border:1px solid rgba(201,118,29,.34);color:#4f7d10}
+.pl-tier.pl-best{border-color:rgba(201,118,29,.46);
+  box-shadow:0 22px 54px rgba(58,44,112,.14),0 0 0 1px rgba(201,118,29,.24),var(--pl-g-inset)}
+.pl-tierpix{background:linear-gradient(162deg,rgba(255,255,255,.54),rgba(236,230,247,.34));
+  border:1px solid rgba(75,58,143,.11)}
+.pl-tier li svg{color:#4f7d10}
+.pl-qty{background:rgba(255,255,255,.56);border:1px solid rgba(75,58,143,.18)}
+.pl-qty button:hover{background:rgba(75,58,143,.10)}

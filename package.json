@@ -1,0 +1,24 @@
+{
+  "name": "purelane-shopify",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Purelane prototype homepage rebuilt as production Shopify sections on Dawn",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "baseline": "node tests/visual/capture-baseline.mjs",
+    "lint:liquid": "shopify theme check --path .",
+    "verify": "npm run test"
+  },
+  "dependencies": {
+    "axe-core": "^4.13.0",
+    "fast-glob": "^3.3.3",
+    "jsdom": "^25.0.1",
+    "liquidjs": "^10.28.0",
+    "pixelmatch": "^6.0.0",
+    "playwright": "^1.62.1",
+    "pngjs": "^7.0.0",
+    "vitest": "^2.1.9"
+  }
+}

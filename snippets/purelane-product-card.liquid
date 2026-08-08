@@ -1,0 +1,139 @@
+{% comment %}
+  Purelane / product card
+  ---------------------------------------------------------------------------
+  The one card. The brief says "Several sections render similar cards. Build
+  accordingly", so the grid, the combo trays and the bundle tier clusters all
+  render through this snippet rather than three near-copies.
+
+  Two layouts:
+    layout: 'full'  - the shop grid card. Image, badge, title, rating, price,
+                      add to cart.
+    layout: 'thumb' - the small product thumbnail used inside combo trays and
+                      bundle tier clusters. Image plus an optional benefit line.
+
+  Production fixes over the prototype:
+    * "Add to cart" was a bare <button> with no form, no variant and no
+      availability state. It is now a real POST to /cart/add that works with
+      JavaScript disabled.
+    * Every <button> gets an explicit type. The prototype had twelve without
+      one, which inside a product form default to submit.
+    * Heading level is a parameter. The prototype jumped h1 -> h5 and used
+      h3/h4/h5 inconsistently for the same rank of card.
+    * The card title is the only link. An overlay <a> covering the whole card
+      would swallow the add-to-cart button's click target.
+
+  Accepts:
+    product        - product object (required).
+    layout         - 'full' (default) or 'thumb'.
+    heading_tag    - 'h3' by default.
+    reveal_delay   - 0-4, staggers the scroll reveal.
+    sizes          - `sizes` attribute for the image.
+    loading        - 'lazy' (default) or 'eager'.
+    fetchpriority  - 'high' for an LCP image.
+    show_rating    - default true (full layout only).
+    show_price     - default true (full layout only).
+    show_atc       - default true (full layout only).
+    benefit        - thumb layout only; overrides the product's benefit
+                     metafield.
+    section_id     - used to build unique form ids.
+{% endcomment %}
+
+{%- liquid
+  assign pl_layout = layout | default: 'full'
+  assign pl_heading = heading_tag | default: 'h3'
+  assign pl_variant = product.selected_or_first_available_variant
+  assign pl_uid = section_id | append: '-' | append: product.id
+
+  assign pl_reveal = 'pl-rv'
+  if reveal_delay and reveal_delay > 0
+    assign pl_reveal = 'pl-rv pl-rv-d' | append: reveal_delay
+  endif
+-%}
+
+{%- if pl_layout == 'thumb' -%}
+  {%- liquid
+    assign pl_benefit = benefit
+    if pl_benefit == blank
+      assign pl_benefit = product.metafields.purelane.benefit.value
+    endif
+  -%}
+  <span class="pl-it">
+    <span class="pl-pimg">
+      {%- render 'purelane-product-media',
+        product: product,
+        sizes: sizes | default: '80px',
+        widths: '80,120,160,240,320',
+        loading: loading,
+        aspect: '0.64'
+      -%}
+    </span>
+    {%- if pl_benefit != blank -%}
+      <span>{{ pl_benefit }}</span>
+    {%- endif -%}
+  </span>
+
+{%- else -%}
+  <article class="pl-glass pl-card {{ pl_reveal }}">
+    <div class="pl-shot">
+      {%- render 'purelane-badge', product: product -%}
+      <span class="pl-pimg">
+        {%- render 'purelane-product-media',
+          product: product,
+          sizes: sizes | default: '(min-width: 900px) 260px, (min-width: 640px) 40vw, 45vw',
+          loading: loading,
+          fetchpriority: fetchpriority,
+          aspect: '0.64'
+        -%}
+      </span>
+    </div>
+
+    <{{ pl_heading }} class="pl-card__title">
+      <a href="{{ product.url }}">{{ product.title }}</a>
+    </{{ pl_heading }}>
+
+    {%- if show_rating != false -%}
+      {%- render 'purelane-rating', product: product -%}
+    {%- endif -%}
+
+    {%- if show_price != false -%}
+      {%- render 'purelane-price', variant: pl_variant, product: product -%}
+    {%- endif -%}
+
+    {%- if show_atc != false -%}
+      {%- if product.available -%}
+        {%- form 'product',
+          product,
+          id: pl_uid,
+          class: 'pl-card__form',
+          novalidate: 'novalidate',
+          data-type: 'add-to-cart-form'
+        -%}
+          <input
+            type="hidden"
+            name="id"
+            value="{{ pl_variant.id }}"
+            {% unless pl_variant.available %}
+              disabled
+            {% endunless %}
+          >
+          <button
+            type="submit"
+            name="add"
+            class="pl-btn pl-btn-ghost pl-btn-sm"
+            {% unless pl_variant.available %}
+              disabled
+            {% endunless %}
+          >
+            <span>{{ 'products.product.add_to_cart' | t }}</span>
+            <span class="visually-hidden">&mdash; {{ product.title }}</span>
+          </button>
+        {%- endform -%}
+      {%- else -%}
+        <button type="button" class="pl-btn pl-btn-ghost pl-btn-sm" disabled>
+          <span>{{ 'products.product.sold_out' | t }}</span>
+          <span class="visually-hidden">&mdash; {{ product.title }}</span>
+        </button>
+      {%- endif -%}
+    {%- endif -%}
+  </article>
+{%- endif -%}

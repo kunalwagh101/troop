@@ -1,0 +1,48 @@
+{% comment %}
+  Purelane / section head
+  ---------------------------------------------------------------------------
+  The kicker + heading + leaf rule + lede block that opens the grid, combos
+  and bundles sections. Identical markup in all three in the prototype.
+
+  heading_tag is a parameter because heading rank depends on where the section
+  sits on the page, not on how it looks. The prototype hardcoded h2 and then
+  put h5 cards under an h1, which is a real accessibility defect.
+
+  Accepts:
+    kicker       - small uppercase eyebrow.
+    heading      - the display heading.
+    heading_tag  - 'h2' by default.
+    lede         - supporting paragraph.
+    show_rule    - default true.
+    align        - 'center' (default) or 'start'.
+    class        - extra classes.
+{% endcomment %}
+
+{%- liquid
+  assign pl_tag = heading_tag | default: 'h2'
+  assign pl_align = align | default: 'center'
+-%}
+
+{%- if kicker != blank or heading != blank or lede != blank -%}
+  <div class="pl-panel-head pl-panel-head--{{ pl_align }} pl-rv {{ class }}">
+    {%- if kicker != blank -%}
+      <span class="pl-kicker">{{ kicker }}</span>
+    {%- endif -%}
+
+    {%- if heading != blank -%}
+      <{{ pl_tag }} class="pl-d2">{{ heading }}</{{ pl_tag }}>
+    {%- endif -%}
+
+    {%- if show_rule != false -%}
+      <div class="pl-rule" aria-hidden="true">
+        <i></i>
+        {%- render 'purelane-icon', icon: 'leaf' -%}
+        <i></i>
+      </div>
+    {%- endif -%}
+
+    {%- if lede != blank -%}
+      <p class="pl-lede">{{ lede }}</p>
+    {%- endif -%}
+  </div>
+{%- endif -%}

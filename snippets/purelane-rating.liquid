@@ -1,0 +1,48 @@
+{% comment %}
+  Purelane / rating
+  ---------------------------------------------------------------------------
+  Renders "★ 4.8 · 237 reviews".
+
+  The prototype hardcoded 4.8 on every card and invented the review counts.
+  This reads the STANDARD Shopify review metafields:
+
+    product.metafields.reviews.rating        (type: rating)
+    product.metafields.reviews.rating_count  (type: number_integer)
+
+  Deliberately the standard namespace rather than a purelane.* one, because
+  every major review app - Judge.me, Loox, Okendo, Yotpo, Shopify's own -
+  writes to it. Wiring a review app to the store later populates these cards
+  with no theme change. Dawn's own card-product.liquid reads the same fields.
+
+  Renders nothing when there is no rating, so a store without reviews yet gets
+  a clean card instead of "★ 0.0 · 0 reviews".
+
+  Accepts:
+    product - product object.
+    class   - extra classes.
+{% endcomment %}
+
+{%- liquid
+  assign pl_rating = product.metafields.reviews.rating.value
+  assign pl_count = product.metafields.reviews.rating_count.value
+-%}
+
+{%- if pl_rating != blank and pl_rating.rating != blank -%}
+  {%- liquid
+    assign pl_value = pl_rating.rating
+    assign pl_max = pl_rating.scale_max | default: 5
+  -%}
+  <div class="pl-rate {{ class }}">
+    <b>
+      <span class="pl-rate__star" aria-hidden="true">&#9733;</span>
+      {{- pl_value -}}
+    </b>
+    {%- if pl_count and pl_count > 0 -%}
+      <span aria-hidden="true"> &middot; </span>
+      <span>{{ 'purelane.rating.count' | t: count: pl_count }}</span>
+    {%- endif -%}
+    <span class="visually-hidden">
+      {{- 'accessibility.star_reviews_info' | t: rating_value: pl_value, rating_max: pl_max -}}
+    </span>
+  </div>
+{%- endif -%}

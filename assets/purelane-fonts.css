@@ -1,0 +1,70 @@
+/*
+ * Purelane - self-hosted webfonts
+ *
+ * The prototype pulled Outfit and Inter from fonts.googleapis.com with a
+ * render-blocking <link> in <head>: two extra DNS lookups, two TLS handshakes
+ * and a stylesheet on the critical path before any text could paint.
+ *
+ * These are the same faces, served from the Shopify CDN as theme assets. Two
+ * things worth knowing about the files:
+ *
+ *   1. Google serves both families as VARIABLE fonts. The css2 API hands back
+ *      one file per subset regardless of how many weights you ask for - the
+ *      four "different weights" we originally downloaded were byte-identical.
+ *      One file per family per subset covers the whole weight range, so the
+ *      download went from 705 KB to 176 KB.
+ *
+ *   2. latin-ext is declared with its own unicode-range, so a browser only
+ *      fetches it if the page actually contains a character in that range.
+ *      English storefront copy loads latin only: 79 KB for both families.
+ *
+ * Note on the rupee sign: U+20B9 is not present in ANY Google Fonts subset for
+ * Inter or Outfit, so it falls back to a system face. That is also what the
+ * prototype does, so the rendering is unchanged.
+ *
+ * font-display:swap matches the prototype's own &display=swap.
+ */
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('purelane-inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('purelane-inter-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-weight: 500 800;
+  font-display: swap;
+  src: url('purelane-outfit-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-weight: 500 800;
+  font-display: swap;
+  src: url('purelane-outfit-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}

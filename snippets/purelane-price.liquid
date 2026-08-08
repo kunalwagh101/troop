@@ -1,0 +1,65 @@
+{% comment %}
+  Purelane / price
+  ---------------------------------------------------------------------------
+  Renders the price row: current price, compare-at, and the saving.
+
+  Three things the prototype got wrong for production, fixed here:
+
+  1. Prices were hardcoded strings ("₹200", "₹299"). They now come from the
+     variant and render through `money`, so the store's currency format
+     decides the symbol, separators and decimals.
+
+  2. "33% off" and "Save ₹398" were typed by hand. They are computed from
+     compare_at_price, so a merchant changing a price can never leave a stale
+     discount on the page.
+
+  3. The saving was expressed two different ways in two sections (a percentage
+     in the grid, an absolute in the combos). Both are supported via `style`,
+     but they read from the same numbers.
+
+  Accepts:
+    variant     - variant object (preferred).
+    product     - product object; used when no variant is given.
+    style       - 'percent' (default) or 'amount'.
+    class       - extra classes on the wrapper.
+    show_compare- default true.
+{% endcomment %}
+
+{%- liquid
+  assign pl_variant = variant | default: product.selected_or_first_available_variant
+  assign pl_price = pl_variant.price | default: product.price
+  assign pl_compare = pl_variant.compare_at_price | default: product.compare_at_price
+  assign pl_style = style | default: 'percent'
+
+  assign pl_on_sale = false
+  if pl_compare and pl_compare > pl_price
+    assign pl_on_sale = true
+  endif
+
+  assign pl_saving = 0
+  assign pl_percent = 0
+  assign pl_saving_money = ''
+  if pl_on_sale
+    assign pl_saving = pl_compare | minus: pl_price
+    assign pl_percent = pl_saving | times: 100.0 | divided_by: pl_compare | round
+    assign pl_saving_money = pl_saving | money
+  endif
+-%}
+
+<div class="pl-pr {{ class }}">
+  <strong>{{ pl_price | money }}</strong>
+
+  {%- if pl_on_sale and show_compare != false -%}
+    <s>
+      <span class="visually-hidden">{{ 'products.product.regular_price' | t }}</span>
+      {{- pl_compare | money -}}
+    </s>
+    <em>
+      {%- if pl_style == 'amount' -%}
+        {{ 'purelane.price.save_amount' | t: amount: pl_saving_money }}
+      {%- else -%}
+        {{ 'purelane.price.save_percent' | t: percent: pl_percent }}
+      {%- endif -%}
+    </em>
+  {%- endif -%}
+</div>

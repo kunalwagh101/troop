@@ -1,0 +1,55 @@
+{% comment %}
+  Purelane / icon
+  ---------------------------------------------------------------------------
+  The five in-scope sections use exactly five icons between them. The prototype
+  pasted each one inline everywhere it appeared - the leaf alone occurs
+  seventeen times - so the same path data shipped over and over.
+
+  Centralising them here means one definition per icon and one place to change
+  stroke weight or geometry.
+
+  All are aria-hidden: every icon in these sections sits next to its own text
+  label, so announcing them would just duplicate it.
+
+  Accepts:
+    icon  - 'leaf' | 'shield' | 'droplet' | 'arrow' | 'check'
+    class - extra classes
+{% endcomment %}
+
+{%- liquid
+  assign pl_stroke = '1.6'
+  case icon
+    when 'arrow'
+      assign pl_stroke = '2.2'
+    when 'check'
+      assign pl_stroke = '2.4'
+  endcase
+-%}
+
+<svg
+  class="pl-icon pl-icon--{{ icon }} {{ class }}"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="{{ pl_stroke }}"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  {%- case icon -%}
+    {%- when 'leaf' -%}
+      <path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z" />
+      <path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z" />
+    {%- when 'shield' -%}
+      <path d="M12 3 4.5 6v6.2c0 4.3 3.1 7.6 7.5 8.8 4.4-1.2 7.5-4.5 7.5-8.8V6L12 3Z" />
+      <path d="m9 12 2.2 2.2L15.4 10" />
+    {%- when 'droplet' -%}
+      <circle cx="12" cy="12" r="8.4" />
+      <path d="M6.4 17.6 17.6 6.4" />
+    {%- when 'arrow' -%}
+      <path d="M5 12h13m-5-6 6 6-6 6" />
+    {%- when 'check' -%}
+      <path d="m5 13 4 4L19 7" />
+  {%- endcase -%}
+</svg>
